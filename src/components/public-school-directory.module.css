@@ -1,0 +1,81 @@
+.directory { display: grid; gap: 28px; }
+.searchPanel { display: grid; gap: 19px; padding: 25px; border: 1px solid #eadfd4; border-radius: 22px; background: var(--paper); box-shadow: 0 14px 35px rgba(23, 62, 50, .055); }
+.searchLead { display: flex; align-items: flex-start; gap: 15px; }
+.searchIcon { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 16px; color: white; background: var(--orange); }
+.searchLead h2 { margin: 2px 0 7px; color: var(--ink); font: 700 clamp(1.55rem, 3vw, 2.2rem)/1.2 "Noto Serif SC", "Songti SC", serif; }
+.searchLead p:last-child { max-width: 720px; margin: 0; color: var(--muted); line-height: 1.7; }
+.searchForm { display: grid; gap: 7px; }
+.searchForm > label { color: var(--muted); font-size: .76rem; font-weight: 750; }
+.searchInputRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.searchInputRow input { min-height: 50px; border: 1px solid #cad8cf; border-radius: 10px; padding: 0 16px; color: var(--text); background: #fff; font-size: .96rem; }
+.searchInputRow button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 50px; padding: 0 18px; border: 0; border-radius: 10px; color: #fff; background: var(--orange); font-weight: 800; cursor: pointer; }
+.searchInputRow button:hover { filter: brightness(.96); }
+.stageFilters { display: flex; flex-wrap: wrap; gap: 8px; }
+.stageButton, .stageActive { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 13px; border: 1px solid #d6e1d9; border-radius: 99px; color: var(--jade); background: #fff; font-size: .78rem; font-weight: 750; }
+.stageButton:hover { border-color: var(--jade); background: var(--jade-soft); }
+.stageActive { border-color: var(--jade); color: #fff; background: var(--jade); }
+.directoryLayout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, .65fr); gap: 28px; align-items: start; }
+.resultsColumn { min-width: 0; }
+.resultsHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 15px; }
+.resultsHeading h2 { margin: 4px 0 5px; color: var(--ink); font: 700 clamp(1.5rem, 3vw, 2.15rem)/1.2 "Noto Serif SC", "Songti SC", serif; }
+.resultsHeading p:last-child { margin: 0; color: var(--muted); font-size: .83rem; }
+.resultBadge { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 8px 11px; border: 1px solid #cfdfd3; border-radius: 99px; color: var(--jade); background: var(--jade-soft); font-size: .72rem; font-weight: 800; }
+.schoolList { display: grid; gap: 12px; }
+.schoolCard { position: relative; overflow: hidden; border: 1px solid #e7e0d5; border-radius: 17px; background: var(--paper); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.schoolCard:hover { border-color: #b8d1c0; box-shadow: 0 12px 24px rgba(23, 62, 50, .08); transform: translateY(-1px); }
+.cardAccent { position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--jade); }
+.cardBody { padding: 17px 19px 15px 24px; }
+.cardTop { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: .73rem; }
+.cardTop strong { margin-left: auto; color: var(--orange); font-size: .75rem; }
+.publicTag { padding: 4px 8px; border-radius: 99px; color: var(--jade); background: var(--jade-soft); font-weight: 800; }
+.schoolCard h3 { margin: 11px 0 9px; color: var(--ink); font: 700 1.38rem/1.28 "Noto Serif SC", "Songti SC", serif; }
+.schoolCard h3 a:hover { color: var(--orange); }
+.metaChips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 13px; }
+.metaChips span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid #e1e8e1; border-radius: 7px; color: #466056; background: #fbfdfb; font-size: .73rem; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 0; padding: 12px 0 14px; border-top: 1px solid #ece9e1; border-bottom: 1px solid #ece9e1; }
+.facts div { display: grid; gap: 5px; min-width: 0; }
+.facts dt { color: var(--muted); font-size: .7rem; }
+.facts dd { overflow: hidden; margin: 0; color: var(--ink); font-size: .77rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.cardFooter { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 13px; }
+.detailLink, .compareButton, .compareSelected { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 35px; border-radius: 8px; font-size: .75rem; font-weight: 800; }
+.detailLink { color: var(--jade); }
+.detailLink:hover { color: var(--orange); }
+.compareButton, .compareSelected { padding: 0 11px; border: 1px solid #b8d2c0; color: var(--jade); background: #fff; cursor: pointer; }
+.compareButton:hover { background: var(--jade-soft); }
+.compareButton:disabled { color: #a1aaa4; border-color: #e0e3de; background: #f8f9f6; cursor: not-allowed; }
+.compareSelected { border-color: var(--jade); color: #fff; background: var(--jade); }
+.emptyState { display: flex; align-items: flex-start; gap: 15px; padding: 28px 24px; border: 1px dashed #c8d9cd; border-radius: 16px; color: var(--jade); background: #f3f8f3; }
+.emptyState h3 { margin: 0 0 7px; color: var(--ink); font: 700 1.25rem/1.3 "Noto Serif SC", "Songti SC", serif; }
+.emptyState p { margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.65; }
+.emptyActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
+.emptyActions a { display: inline-flex; align-items: center; gap: 5px; color: var(--jade); font-size: .76rem; font-weight: 800; }
+.emptyActions a:last-child { color: var(--orange); }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 20px; color: var(--muted); font-size: .78rem; }
+.pagination div { display: flex; gap: 8px; }
+.pagination a { padding: 8px 11px; border: 1px solid #cfddd3; border-radius: 8px; color: var(--jade); font-weight: 750; }
+.conversionColumn { display: grid; gap: 13px; }
+.guideCard, .methodCard { border: 1px solid #eadfd4; border-radius: 17px; background: var(--paper); }
+.guideCard { padding: 21px; color: var(--jade); background: #f5f8f1; }
+.guideCard > p.eyebrow { margin: 15px 0 7px; }
+.guideCard h2, .methodCard h2 { margin: 0 0 8px; color: var(--ink); font: 700 1.35rem/1.3 "Noto Serif SC", "Songti SC", serif; }
+.guideCard > p:not(.eyebrow), .methodCard p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.7; }
+.guideCard ul { display: grid; gap: 9px; margin: 17px 0; padding: 0; list-style: none; }
+.guideCard li { display: flex; align-items: flex-start; gap: 7px; color: #466056; font-size: .77rem; line-height: 1.45; }
+.guideCard li svg { flex: 0 0 auto; margin-top: 2px; color: var(--jade); }
+.guideCta { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 42px; border-radius: 9px; color: #fff; background: var(--orange); font-size: .79rem; font-weight: 800; }
+.guideCard small { display: block; margin-top: 9px; color: var(--muted); font-size: .68rem; text-align: center; }
+.methodCard { padding: 18px 21px; }
+.methodCard .eyebrow { margin: 0 0 10px; }
+.methodCard a { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; color: var(--jade); font-size: .77rem; font-weight: 800; }
+.compareBar { position: sticky; bottom: 16px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 15px; border: 1px solid #b9d0c1; border-radius: 15px; background: rgba(255, 254, 251, .96); box-shadow: 0 12px 28px rgba(23, 62, 50, .14); backdrop-filter: blur(9px); }
+.compareBar > div:first-child, .compareBarActions, .compareBar > div:first-child > span { display: flex; align-items: center; }
+.compareBar > div:first-child { gap: 9px; color: var(--jade); }
+.compareBar > div:first-child > span { align-items: flex-start; flex-direction: column; gap: 2px; }
+.compareBar strong { color: var(--ink); font-size: .79rem; }
+.compareBar small { color: var(--muted); font-size: .68rem; }
+.compareBarActions { gap: 8px; }
+.compareBarActions button, .compareBarActions a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 35px; padding: 0 11px; border-radius: 8px; font-size: .75rem; font-weight: 800; cursor: pointer; }
+.compareBarActions button { border: 1px solid #d7e1d9; color: var(--muted); background: transparent; }
+.compareBarActions a { color: #fff; background: var(--jade); }
+@media (max-width: 920px) { .directoryLayout { grid-template-columns: 1fr; } .conversionColumn { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .searchPanel { padding: 18px 15px; border-radius: 17px; } .searchLead { gap: 10px; } .searchIcon { flex-basis: 41px; width: 41px; height: 41px; border-radius: 13px; } .searchLead h2 { font-size: 1.42rem; } .searchLead p:last-child { font-size: .79rem; line-height: 1.6; } .searchInputRow { grid-template-columns: 1fr; } .searchInputRow button { width: 100%; } .stageFilters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; } .stageFilters::-webkit-scrollbar { display: none; } .stageButton, .stageActive { flex: 0 0 auto; } .resultsHeading { align-items: flex-start; } .resultBadge { display: none; } .schoolCard h3 { font-size: 1.2rem; } .cardBody { padding: 15px 14px 14px 20px; } .cardTop strong { width: 100%; margin-left: 0; } .facts { grid-template-columns: 1fr 1fr; } .facts div:last-child { grid-column: span 2; } .cardFooter { align-items: stretch; flex-direction: column; } .detailLink, .compareButton, .compareSelected { width: 100%; } .conversionColumn { grid-template-columns: 1fr; } .compareBar { align-items: stretch; flex-direction: column; gap: 10px; bottom: 8px; } .compareBarActions { display: grid; grid-template-columns: auto 1fr; } }

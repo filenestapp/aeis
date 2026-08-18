@@ -1,0 +1,90 @@
+.profileHero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 28px; align-items: end; padding: 18px 0 27px; }
+.identityBlock { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
+.identityMark { display: grid; place-items: center; flex: 0 0 62px; width: 62px; height: 62px; border: 1px solid #c9ddcf; border-radius: 18px; color: var(--jade); background: var(--jade-soft); }
+.identityBlock h1 { max-width: 800px; margin: 5px 0 8px; color: var(--ink); font: 700 clamp(2.25rem, 5vw, 4rem)/1.08 "Noto Serif SC", "Songti SC", serif; text-wrap: balance; }
+.identitySubline { margin: 0; color: var(--muted); line-height: 1.65; }
+.chipList { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+.chipList span { display: inline-flex; align-items: center; gap: 5px; min-height: 29px; padding: 0 9px; border: 1px solid #dce5dc; border-radius: 7px; color: #38584b; background: #fff; font-size: .73rem; font-weight: 750; }
+.heroActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.primaryAction, .secondaryAction, .planAction { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 43px; padding: 0 15px; border-radius: 9px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.primaryAction { color: #fff; background: var(--jade); }
+.primaryAction:hover { background: #07523f; }
+.secondaryAction { border: 1px solid #d5ded6; color: var(--ink); background: var(--paper); }
+.secondaryAction:hover { border-color: var(--jade); color: var(--jade); }
+.planAction { color: #fff; background: var(--orange); }
+.planAction:hover { filter: brightness(.96); }
+.publicSignal { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 10px; padding: 12px 15px; border: 1px solid #d6e4d9; border-radius: 12px; color: var(--jade); background: #f5faf5; }
+.publicSignal > svg { flex: 0 0 auto; margin-top: 2px; }
+.publicSignal div { display: grid; gap: 3px; }
+.publicSignal strong { color: var(--ink); font-size: .82rem; }
+.publicSignal span { color: var(--muted); font-size: .76rem; line-height: 1.55; }
+.sectionTabs { position: sticky; top: 78px; z-index: 8; display: flex; gap: 23px; overflow-x: auto; margin: 0 0 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(252,250,245,.96); scrollbar-width: none; }
+.sectionTabs::-webkit-scrollbar { display: none; }
+.sectionTabs a { flex: 0 0 auto; padding: 14px 0 12px; color: var(--muted); font-size: .79rem; font-weight: 800; }
+.sectionTabs a:hover, .sectionTabs a:first-child { color: var(--jade); }
+.sectionTabs a:first-child { border-bottom: 3px solid var(--jade); }
+.overviewGrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(270px, .75fr); gap: 16px; margin-bottom: 16px; }
+.overviewCard, .guideCard, .profileSection, .mapSection, .dataSection { border: 1px solid #eadfd4; border-radius: 17px; background: var(--paper); }
+.overviewCard, .guideCard { padding: 21px; }
+.sectionTitle, .sectionHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.sectionTitle > svg, .sectionHeading > svg { flex: 0 0 auto; color: var(--jade); }
+.sectionTitle h2, .sectionHeading h2 { margin: 4px 0 8px; color: var(--ink); font: 700 1.43rem/1.25 "Noto Serif SC", "Songti SC", serif; }
+.lead { max-width: 760px; margin: 0; color: var(--muted); font-size: .87rem; line-height: 1.75; }
+.signalGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 19px; }
+.signalGrid div { display: grid; gap: 5px; min-width: 0; padding: 12px 10px; border: 1px solid #e7e9e2; border-radius: 9px; background: #fbfdf9; }
+.signalGrid span, .metricStrip span { color: var(--muted); font-size: .69rem; }
+.signalGrid strong { overflow: hidden; color: var(--ink); font: 700 1.06rem/1.2 "Noto Serif SC", "Songti SC", serif; text-overflow: ellipsis; white-space: nowrap; }
+.signalGrid small, .metricStrip small { overflow: hidden; color: var(--muted); font-size: .66rem; text-overflow: ellipsis; white-space: nowrap; }
+.guideCard { color: var(--jade); background: #f5f8f1; }
+.guideCard ul { display: grid; gap: 10px; margin: 17px 0; padding: 0; list-style: none; }
+.guideCard li { display: flex; align-items: flex-start; gap: 7px; color: #466056; font-size: .77rem; line-height: 1.5; }
+.guideCard li svg { flex: 0 0 auto; margin-top: 2px; color: var(--jade); }
+.guideCard li strong { color: var(--ink); }
+.guideCta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px; border-radius: 8px; color: #fff; background: var(--orange); font-size: .77rem; font-weight: 800; }
+.metricStrip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 35px; border: 1px solid #d9e2d9; border-radius: 13px; background: #f5f8f1; }
+.metricStrip div { display: grid; gap: 4px; min-width: 0; padding: 14px 15px; border-right: 1px solid #dfe8df; }
+.metricStrip div:last-child { border-right: 0; }
+.metricStrip strong { color: var(--ink); font: 700 1.45rem/1 "Noto Serif SC", "Songti SC", serif; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 39px; align-items: start; }
+.layout article { display: grid; gap: 35px; min-width: 0; }
+.profileSection, .mapSection, .dataSection { padding: 22px; scroll-margin-top: 122px; }
+.sectionHeading { margin-bottom: 17px; }
+.sectionHeading p:not(.eyebrow) { max-width: 680px; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.7; }
+.sectionCount { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 30px; padding: 0 9px; border: 1px solid #d1e1d5; border-radius: 999px; color: var(--jade); background: var(--jade-soft); font-size: .7rem; font-weight: 800; white-space: nowrap; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); }
+.facts div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 10px; min-width: 0; padding: 11px 0; border-bottom: 1px solid #e8e4dd; font-size: .8rem; }
+.facts dt { color: var(--muted); }
+.facts dd { overflow-wrap: anywhere; margin: 0; color: var(--text); }
+.facts a { color: var(--jade); font-weight: 750; }
+.profileSection h3 { margin: 26px 0 11px; color: var(--ink); font: 700 1rem/1.3 "Noto Serif SC", "Songti SC", serif; }
+.tagList { display: flex; flex-wrap: wrap; gap: 8px; }
+.tagList span { padding: 7px 10px; border: 1px solid #d3ded7; border-radius: 999px; color: #385247; background: var(--jade-soft); font-size: .75rem; }
+.bodyCopy { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.75; }
+.officialStatus { display: inline-flex; align-items: center; margin: 0 0 15px; padding: 6px 10px; border: 1px solid #d3ded7; border-radius: 999px; color: var(--jade); background: #f6faf6; font-size: .76rem; line-height: 1.4; }
+.officialLinks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 9px; }
+.officialLink { display: grid; gap: 7px; padding: 13px; border: 1px solid #d4ded6; color: var(--ink); background: #f6faf6; }
+.officialLink:hover { border-color: var(--jade); background: #eef7f0; }
+.officialLink strong { font-size: .82rem; line-height: 1.4; }
+.officialLink span { color: var(--jade); font-size: .69rem; font-weight: 750; }
+.mapSection { scroll-margin-top: 122px; }
+.mapDisclosure { border-top: 1px solid var(--line); }
+.mapDisclosure summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0 2px; color: var(--jade); cursor: pointer; font-size: .8rem; font-weight: 800; }
+.mapDisclosure summary span { color: var(--muted); font-size: .72rem; font-weight: 600; }
+.mapDisclosure > section { margin-top: 15px; }
+.mapEmpty { margin: 0; padding: 13px; border: 1px dashed #c9d9cd; border-radius: 8px; color: var(--muted); background: #f7fbf6; font-size: .8rem; }
+.sidebar { position: sticky; top: 112px; display: grid; gap: 14px; align-self: start; }
+.quickNav { display: grid; gap: 2px; padding-top: 3px; border-top: 2px solid var(--jade); }
+.quickNav > p { margin: 14px 0 4px; }
+.quickNav a { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 9px 0; border-bottom: 1px solid #e6e3dc; color: var(--jade); font-size: .76rem; font-weight: 750; }
+.quickNav a:hover { color: var(--orange); }
+.sidebarCta, .readingNote { padding: 18px; border: 1px solid #eadfd4; border-radius: 15px; background: var(--paper); }
+.sidebarCta { color: var(--jade); background: #f5f8f1; }
+.sidebarCta .eyebrow { margin: 15px 0 7px; }
+.sidebarCta h2 { margin: 0 0 8px; color: var(--ink); font: 700 1.18rem/1.3 "Noto Serif SC", "Songti SC", serif; }
+.sidebarCta p:not(.eyebrow), .readingNote p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: .76rem; line-height: 1.7; }
+.sidebarCta a { display: inline-flex; align-items: center; gap: 5px; margin-top: 15px; color: var(--orange); font-size: .76rem; font-weight: 800; }
+.readingNote .eyebrow { margin: 0 0 8px; }
+.readingNote a { display: inline-flex; margin-top: 11px; color: var(--jade); font-size: .74rem; font-weight: 800; }
+@media (max-width: 920px) { .profileHero { grid-template-columns: 1fr; }.heroActions { justify-content: flex-start; }.overviewGrid { grid-template-columns: 1fr; }.layout { grid-template-columns: 1fr; }.sidebar { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }.quickNav { grid-column: 1 / -1; }.metricStrip { grid-template-columns: repeat(3, minmax(0, 1fr)); }.metricStrip div:nth-child(3) { border-right: 0; }.metricStrip div:nth-child(-n + 3) { border-bottom: 1px solid #dfe8df; } }
+@media (max-width: 760px) { .sectionTabs { top: 66px; gap: 19px; }.sidebar { grid-template-columns: 1fr; }.metricStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }.metricStrip div:nth-child(2n) { border-right: 0; }.metricStrip div:nth-child(3) { border-right: 1px solid #dfe8df; }.metricStrip div:nth-child(-n + 4) { border-bottom: 1px solid #dfe8df; }.profileSection, .mapSection, .dataSection, .overviewCard, .guideCard { padding: 17px 14px; border-radius: 14px; }.identityMark { flex-basis: 49px; width: 49px; height: 49px; border-radius: 14px; }.identityBlock { gap: 11px; }.identityBlock h1 { font-size: clamp(2rem, 10vw, 3rem); }.identitySubline { font-size: .8rem; }.primaryAction, .secondaryAction, .planAction { flex: 1 1 30%; padding-inline: 10px; }.signalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.facts { grid-template-columns: 1fr; }.facts div { grid-template-columns: 112px minmax(0, 1fr); }.sectionHeading { display: grid; gap: 9px; }.sectionCount { justify-self: start; }.mapDisclosure summary { align-items: flex-start; flex-direction: column; gap: 4px; } }
+@media (max-width: 430px) { .heroActions { display: grid; grid-template-columns: 1fr 1fr; }.planAction { grid-column: 1 / -1; }.publicSignal { padding: 11px 12px; }.publicSignal strong { font-size: .76rem; }.publicSignal span { font-size: .7rem; }.metricStrip strong { font-size: 1.25rem; }.metricStrip div { padding: 12px 11px; }.chipList { gap: 5px; }.chipList span { font-size: .68rem; }.signalGrid strong { font-size: .95rem; } }

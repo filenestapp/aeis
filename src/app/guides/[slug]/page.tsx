@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/json-ld";
+import { findGuide, guides } from "@/lib/guides";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import styles from "./guide.module.css";
+
+type Props={params:Promise<{slug:string}>};
+export function generateStaticParams(){return guides.map(({slug})=>({slug}))}
+export async function generateMetadata({params}:Props):Promise<Metadata>{const guide=findGuide((await params).slug);if(!guide)return{title:"指南未找到",robots:{index:false}};return{title:guide.title,description:guide.description,alternates:{canonical:`/guides/${guide.slug}`},openGraph:{title:`${guide.title}｜${SITE_NAME}`,description:guide.description,url:`/guides/${guide.slug}`,type:"article"}}}
+
+export default async function GuidePage({params}:Props){const guide=findGuide((await params).slug);if(!guide)notFound();const jsonLd=[{"@context":"https://schema.org","@type":"Article",headline:guide.title,description:guide.description,datePublished:"2026-07-12",dateModified:guide.updated,inLanguage:"zh-SG",mainEntityOfPage:`${SITE_URL}/guides/${guide.slug}`,author:{"@type":"Organization",name:SITE_NAME},publisher:{"@type":"Organization",name:SITE_NAME,logo:{"@type":"ImageObject",url:`${SITE_URL}/assets/brand-mark.png`}}},{"@context":"https://schema.org","@type":"FAQPage",mainEntity:guide.faq.map((item)=>({"@type":"Question",name:item.question,acceptedAnswer:{"@type":"Answer",text:item.answer}}))},{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"首页",item:SITE_URL},{"@type":"ListItem",position:2,name:"升学指南",item:`${SITE_URL}/#guides`},{"@type":"ListItem",position:3,name:guide.title}]}];return <article className="container content-page"><JsonLd data={jsonLd}/><nav className="breadcrumb"><Link href="/">首页</Link><span>›</span><span>升学指南</span><span>›</span><span>{guide.title}</span></nav><header className="page-hero"><p className="eyebrow">Singapore Education Guide</p><h1>{guide.title}</h1><p>{guide.description}</p><small>最后更新：{guide.updated} · 内容编辑：狮城升学指南</small></header><div className={styles.layout}><div><p className={styles.lead}>{guide.intro}</p>{guide.sections.map((section)=><section key={section.heading}><h2>{section.heading}</h2><p>{section.body}</p></section>)}<section><h2>常见问题</h2>{guide.faq.map((item)=><details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</section></div><aside><h2>阅读提示</h2><p>教育规划应结合孩子当前阶段、兴趣、家庭安排与计划年份综合判断。</p><Link href="/methodology">查看指标说明 →</Link></aside></div></article>}

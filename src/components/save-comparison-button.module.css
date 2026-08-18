@@ -1,0 +1,8 @@
+.action { display: grid; justify-items: end; gap: 6px; }
+.action button, .signIn { display: inline-flex; align-items: center; gap: 7px; min-height: 35px; padding: 0 11px; border: 1px solid var(--jade); border-radius: 7px; color: var(--jade); background: var(--paper); font-size: .75rem; font-weight: 800; cursor: pointer; }
+.action button:hover, .signIn:hover { background: var(--jade-soft); }
+.action button:disabled { cursor: wait; opacity: .65; }
+.action small { color: var(--orange); font-size: .7rem; }
+.saved { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; color: var(--jade); font-size: .75rem; font-weight: 800; }
+.spinner { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
