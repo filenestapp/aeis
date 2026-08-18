@@ -1,0 +1,5 @@
+.page { padding: 26px 0 72px; }
+.hero { padding: 20px 0 24px; }
+.hero h1, .empty h1 { margin: 6px 0 10px; color: var(--ink); font: 700 clamp(2.1rem, 4vw, 3.45rem)/1.2 "Noto Serif SC", "Songti SC", serif; }
+.hero p:last-child, .empty p:last-child { max-width: 750px; margin: 0; color: var(--muted); line-height: 1.7; }
+.empty { margin: 60px auto; max-width: 720px; padding: 36px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }

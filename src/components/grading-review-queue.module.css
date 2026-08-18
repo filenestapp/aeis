@@ -1,0 +1,48 @@
+.card { border: 1px solid var(--line); border-radius: 11px; background: var(--paper); overflow: hidden; }
+.heading { display: flex; justify-content: space-between; gap: 20px; padding: 27px 28px; border-bottom: 1px solid var(--line); }
+.heading h1 { margin: 5px 0 8px; color: var(--ink); font: 700 clamp(1.6rem, 3vw, 2.25rem)/1.25 "Noto Serif SC", "Songti SC", serif; }
+.heading p:last-child { max-width: 700px; margin: 0; color: var(--muted); line-height: 1.7; }
+.back { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; color: var(--jade); font-size: .8rem; font-weight: 750; white-space: nowrap; }
+.body { padding: 22px 28px 28px; }
+.list { display: grid; gap: 14px; }
+.review { padding: 18px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.reviewHeader { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 13px; }
+.reviewHeader > strong { color: var(--jade); font-size: .92rem; }
+.status, .node { display: inline-flex; align-items: center; min-height: 25px; padding: 3px 8px; border-radius: 999px; font-size: .69rem; font-weight: 800; }
+.status_queued { color: #805c16; background: #fff4d9; }
+.status_in_review { color: #135c7c; background: #e8f6fb; }
+.status_approved { color: #17633c; background: #e7f5eb; }
+.status_rejected { color: #923418; background: #fff0ea; }
+.node { margin-left: 7px; color: var(--muted); background: #f2f2ef; font-weight: 650; }
+.details { display: grid; gap: 10px; margin: 0 0 15px; }
+.details div { display: grid; grid-template-columns: 105px 1fr; gap: 12px; }
+.details dt { color: var(--muted); font-size: .72rem; font-weight: 750; }
+.details dd { margin: 0; color: var(--text); font-size: .84rem; line-height: 1.6; }
+.answer { padding: 10px 12px; border-radius: 7px; color: var(--ink) !important; background: #f7f5ef; white-space: pre-wrap; }
+.proposal { margin: 0 0 15px; padding: 12px; border: 1px solid #d7e2ec; border-radius: 8px; background: #f5f9fc; }
+.proposalHeader { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; color: var(--ink); font-size: .75rem; }
+.proposalHeader span { color: var(--muted); font-size: .69rem; }
+.proposal ul { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+.proposal li { display: grid; grid-template-columns: 19px 1fr; gap: 7px; align-items: start; }
+.proposal li > span { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 50%; color: #135c7c; background: #e8f6fb; font-size: .7rem; font-weight: 800; }
+.proposal li strong { display: block; color: var(--text); font-size: .72rem; line-height: 1.4; }
+.proposal li small { display: block; margin-top: 2px; color: var(--muted); font-size: .68rem; line-height: 1.45; }
+.proposal p { margin: 10px 0 0; color: var(--muted); font-size: .7rem; line-height: 1.5; }
+.primary, .approve, .reject { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border-radius: 7px; font-size: .76rem; font-weight: 750; cursor: pointer; }
+.primary, .approve { border: 0; color: #fff; background: var(--orange); }
+.reject { border: 1px solid #c94f2e; color: #a63d22; background: #fff; }
+.primary:disabled, .approve:disabled, .reject:disabled { opacity: .6; cursor: wait; }
+.form { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.form label { display: grid; gap: 6px; color: var(--muted); font-size: .74rem; font-weight: 750; }
+.form input, .form textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: #fff; font: inherit; }
+.form input { max-width: 160px; }
+.form textarea { min-height: 72px; resize: vertical; line-height: 1.5; }
+.form input:focus, .form textarea:focus { outline: 3px solid rgba(8,99,78,.18); border-color: var(--jade); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.empty { padding: 32px 12px; text-align: center; }
+.empty h2 { margin: 0 0 6px; color: var(--ink); font-size: 1.05rem; }
+.empty p { margin: 0; color: var(--muted); font-size: .83rem; }
+.error { margin-bottom: 14px; padding: 10px 12px; border-left: 3px solid var(--orange); color: #923418; background: #fff2ed; font-size: .8rem; }
+.spinner { animation: review-spin 1s linear infinite; }
+@keyframes review-spin { to { transform: rotate(360deg); } }
+@media (max-width: 720px) { .heading, .body { padding-inline: 18px; } .heading { display: grid; } .details div { grid-template-columns: 1fr; gap: 3px; } }

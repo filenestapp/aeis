@@ -1,0 +1,20 @@
+.privatePage { min-height: calc(100dvh - 74px); max-width: 1280px; margin: 0 auto; padding: 28px 34px 72px; }
+.privateHero { display: flex; align-items: end; justify-content: space-between; gap: 22px; padding: 10px 0 24px; }
+.privateHero h1 { margin: 6px 0 8px; color: var(--ink); font: 700 clamp(2rem, 4vw, 3.15rem)/1.15 "Noto Serif SC", "Songti SC", serif; }
+.privateHero p:last-child { max-width: 720px; margin: 0; color: var(--muted); line-height: 1.7; }
+.privateNote { display: inline-flex; align-items: center; gap: 7px; padding: 10px 13px; border: 1px solid #d6e4d9; border-radius: 9px; color: var(--jade); background: var(--jade-soft); font-size: .75rem; font-weight: 750; white-space: nowrap; }
+.privateGate { max-width: 720px; margin: 55px auto; padding: 33px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
+.privateGate > span { width: 47px; height: 47px; display: grid; place-items: center; margin-bottom: 17px; border-radius: 50%; color: var(--jade); background: var(--jade-soft); }
+.privateGate h1 { margin: 6px 0 9px; color: var(--ink); font: 700 2rem/1.25 "Noto Serif SC", "Songti SC", serif; }
+.privateGate > p:not(.eyebrow) { margin: 0; color: var(--muted); line-height: 1.7; }
+.privateGate a { display: inline-flex; align-items: center; gap: 6px; margin-top: 19px; color: var(--jade); font-weight: 800; }
+.privateGate a:hover { color: var(--orange); }
+
+@media (max-width: 700px) {
+  .privatePage { padding: 21px 14px 84px; }
+  .privateHero { display: grid; align-items: start; gap: 13px; padding-top: 4px; }
+  .privateHero h1 { font-size: 2.15rem; }
+  .privateNote { justify-self: start; }
+  .privateGate { margin: 30px 0; padding: 24px 19px; }
+  .privateGate h1 { font-size: 1.65rem; }
+}
