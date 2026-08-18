@@ -1,0 +1,50 @@
+.page { width: min(calc(100% - 64px), 1240px); margin: 0 auto; padding: 48px 0 72px; }
+.hero { max-width: 850px; }
+.hero h1 { margin: 8px 0 13px; color: var(--ink); font: 700 clamp(2.15rem, 4vw, 3.45rem)/1.18 "Noto Serif SC", "Songti SC", serif; letter-spacing: -.02em; }
+.hero > p:last-child { max-width: 760px; margin: 0; color: var(--muted); font-size: 1.02rem; line-height: 1.75; }
+.contextGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 32px 0 18px; }
+.contextGrid article { display: flex; align-items: center; gap: 13px; min-height: 88px; padding: 16px 19px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--jade); }
+.contextGrid article div { min-width: 0; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: baseline; }
+.contextGrid article span { grid-column: 1 / 3; color: var(--muted); font-size: .73rem; }
+.contextGrid article strong { overflow: hidden; color: var(--ink); font-size: .98rem; text-overflow: ellipsis; white-space: nowrap; }
+.contextGrid article small { color: var(--muted); font-size: .75rem; }
+.mainGrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, .85fr); gap: 18px; }
+.readinessCard, .explanation { border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+.readinessCard { padding: 25px; }
+.cardHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
+.cardHeading h2, .explanation h2 { margin: 5px 0 8px; color: var(--ink); font: 700 1.45rem/1.3 "Noto Serif SC", "Songti SC", serif; }
+.cardHeading p:last-child, .explanation p { margin: 0; color: var(--muted); line-height: 1.65; }
+.progress { flex: 0 0 auto; padding: 7px 11px; border-radius: 20px; background: var(--jade-soft); color: var(--jade); font-weight: 800; }
+.readinessCard ol { display: grid; gap: 0; margin: 10px 0 16px; padding: 0; list-style: none; }
+.readinessCard li { min-height: 52px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 11px; border-bottom: 1px solid #ece9e1; color: var(--muted); }
+.readinessCard li svg { color: #a5aaa7; }
+.readinessCard li small { padding: 4px 8px; border-radius: 12px; background: #f2f0ea; font-size: .7rem; }
+.readinessCard li.done { color: var(--text); }
+.readinessCard li.done svg { color: var(--jade); }
+.readinessCard li.done small { background: var(--jade-soft); color: var(--jade); }
+.nextModule { display: flex; gap: 8px; margin: 16px 0; padding: 12px 14px; border-left: 3px solid var(--navy); background: #eff3f8; color: var(--navy); font-size: .84rem; line-height: 1.55; }
+.nextModule svg { flex: 0 0 auto; margin-top: 1px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 5px; }
+.primaryAction, .secondaryAction { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 8px; font-weight: 700; }
+.primaryAction { color: white; background: var(--orange); }
+.primaryAction:hover { background: #c93e18; }
+.secondaryAction { border: 1px solid var(--jade); color: var(--jade); }
+.explanation { align-self: start; padding: 24px; color: var(--navy); background: #f7f9fb; }
+.explanation h2 { font-size: 1.15rem; }
+
+@media (max-width: 900px) {
+  .page { width: min(calc(100% - 40px), 1240px); padding-top: 36px; }
+  .mainGrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .page { width: min(calc(100% - 28px), 1240px); padding: 28px 0 36px; }
+  .hero h1 { font-size: 2rem; }
+  .contextGrid { grid-template-columns: 1fr; margin-top: 24px; }
+  .readinessCard { padding: 18px; }
+  .cardHeading { display: grid; }
+  .progress { justify-self: start; }
+  .readinessCard li { grid-template-columns: auto 1fr; padding: 7px 0; }
+  .readinessCard li small { grid-column: 2; justify-self: start; }
+  .actions { display: grid; }
+}

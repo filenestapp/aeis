@@ -1,0 +1,29 @@
+.card { margin-top: 20px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); overflow: hidden; }
+.loading { display: flex; align-items: center; gap: 9px; min-height: 95px; padding: 20px 24px; color: var(--muted); font-size: .8rem; }
+.spinner { animation: context-spin .9s linear infinite; }
+.privateState { display: flex; align-items: center; gap: 15px; padding: 21px 24px; }
+.privateState > svg { flex: 0 0 auto; color: var(--jade); }
+.privateState > div { flex: 1; }
+.privateState h2, .heading h2 { margin: 4px 0 6px; color: var(--ink); font: 700 1.3rem/1.3 "Noto Serif SC", "Songti SC", serif; }
+.privateState p:last-child, .heading p:last-child { max-width: 720px; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+.action, .planLink { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; min-height: 36px; padding: 0 11px; border: 1px solid var(--jade); border-radius: 8px; color: var(--jade); background: transparent; font-size: .75rem; font-weight: 800; white-space: nowrap; }
+.action:hover, .planLink:hover { background: var(--jade-soft); }
+.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 23px 24px 18px; border-bottom: 1px solid var(--line); }
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+.summary > div { display: grid; align-content: start; gap: 5px; min-height: 82px; padding: 13px 15px; background: #faf9f4; }
+.summary span { color: var(--muted); font-size: .7rem; font-weight: 700; }
+.summary strong { color: var(--ink); font-size: .83rem; line-height: 1.35; }
+.summary small { color: var(--muted); font-size: .68rem; line-height: 1.35; }
+.schoolGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; padding: 18px 24px 5px; }
+.school { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.schoolHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 9px; }
+.school h3 { margin: 0; color: var(--ink); font-size: .88rem; line-height: 1.35; }
+.schoolHeader span { flex: 0 0 auto; padding: 4px 6px; border-radius: 12px; color: var(--jade); background: var(--jade-soft); font-size: .64rem; font-weight: 800; }
+.school p { min-height: 52px; margin: 10px 0 11px; color: var(--muted); font-size: .76rem; line-height: 1.55; }
+.schoolMeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; padding-top: 10px; border-top: 1px solid #ecebe3; color: var(--muted); font-size: .68rem; }
+.schoolMeta a { display: inline-flex; align-items: center; gap: 4px; color: var(--jade); font-weight: 800; }
+.disclaimer { display: flex; align-items: flex-start; gap: 8px; margin: 14px 24px 20px; padding: 10px 12px; color: var(--muted); background: #eff3f8; font-size: .72rem; line-height: 1.5; }
+.disclaimer svg { flex: 0 0 auto; margin-top: 1px; color: var(--blue, #507293); }
+@keyframes context-spin { to { transform: rotate(360deg); } }
+@media (max-width: 850px) { .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .schoolGrid { grid-template-columns: 1fr; } }
+@media (max-width: 650px) { .privateState, .heading { display: grid; } .action, .planLink { justify-self: start; } .heading { padding-inline: 18px; } .summary > div { padding-inline: 12px; } .schoolGrid { padding-inline: 18px; } .disclaimer { margin-inline: 18px; } }
