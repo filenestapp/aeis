@@ -25,6 +25,7 @@ export const appShellContent = {
   userMenu: "打开用户菜单",
   familyFallback: "我的家庭",
   account: "用户中心",
+  subscription: "订阅与权益",
   signOut: "退出登录",
   signingOut: "正在退出…",
   unavailableTitle: "家庭空间暂时不可用",

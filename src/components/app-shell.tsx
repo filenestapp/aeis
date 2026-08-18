@@ -16,6 +16,7 @@ import {
   HouseLine,
   MagnifyingGlass,
   SignOut,
+  Sparkle,
   SquaresFour,
   UserCircle,
   UsersThree,
@@ -92,6 +93,7 @@ function UserMenu({ context }: { context: CurrentContext }) {
       <div className={styles.userPopover}>
       <div className={styles.popoverIdentity}><UserCircle size={30} weight="duotone" /><div><strong>{familyName}</strong><span>{context.user.email}</span></div></div>
       <Link className={styles.userLink} href="/account/family"><UsersThree size={18} />{content.account}</Link>
+      <Link className={styles.userLink} href="/account/subscription"><Sparkle size={18} />{content.subscription}</Link>
       {(context.family.role === "family_owner" || context.family.role === "guardian") && <Link className={styles.userLink} href="/ops/review"><ClipboardText size={18} />{content.navigation.reviewQueue}</Link>}
       <button type="button" onClick={signOut} disabled={signingOut}><SignOut size={18} />{signingOut ? content.signingOut : content.signOut}</button>
     </div>
