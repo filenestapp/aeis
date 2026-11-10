@@ -76,8 +76,16 @@ services:
       AI_CHAT_ENDPOINT: ${AI_CHAT_ENDPOINT:-}
       AI_CHAT_MODEL: ${AI_CHAT_MODEL:-}
       AI_CHAT_API_KEY: ${AI_CHAT_API_KEY:-}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-}
+      AI_PUBLIC_RATE_PER_MINUTE: ${AI_PUBLIC_RATE_PER_MINUTE:-}
+      AI_PUBLIC_RATE_BURST: ${AI_PUBLIC_RATE_BURST:-}
+      AI_PUBLIC_GLOBAL_RATE_PER_MINUTE: ${AI_PUBLIC_GLOBAL_RATE_PER_MINUTE:-}
+      AI_PUBLIC_GLOBAL_RATE_BURST: ${AI_PUBLIC_GLOBAL_RATE_BURST:-}
+    # Published on loopback only: browsers reach the API through the web
+    # service, which applies origin checks and forwards the visitor's IP.
     ports:
-      - "${API_PORT:-8080}:8080"
+      - "127.0.0.1:${API_PORT:-8080}:8080"
     depends_on:
       migrate:
         condition: service_completed_successfully

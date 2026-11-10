@@ -251,6 +251,13 @@ type Options struct {
 	QuestionBankAssetRoot string
 	RAG                   *rag.Service
 	RAGDB                 *pgxpool.Pool
+	// AllowedOrigins lists browser origins that may send state-changing
+	// requests directly to the API. Any other Origin is rejected.
+	AllowedOrigins []string
+	// PublicAIRateLimit and PublicPlanRateLimit limit the anonymous AI
+	// endpoints; zero fields fall back to the defaults.
+	PublicAIRateLimit   RateLimitConfig
+	PublicPlanRateLimit RateLimitConfig
 }
 
 func NewWithOptions(db *pgxpool.Pool, options Options) http.Handler {
@@ -266,8 +273,10 @@ func NewWithOptions(db *pgxpool.Pool, options Options) http.Handler {
 		ragService = rag.NewService(rag.ConfigFromEnvironment())
 	}
 	api := &API{db: db, ragDB: options.RAGDB, family: options.Family, oneMap: options.OneMap, rubricEvaluator: newConfiguredRubricEvaluator(), rag: ragService, questionBankAssetRoot: assetRoot}
+	aiLimiter := newPublicRateLimiter(options.PublicAIRateLimit.normalized(DefaultPublicAIRateLimit()))
+	planLimiter := newPublicRateLimiter(options.PublicPlanRateLimit.normalized(DefaultPublicPlanRateLimit()))
 	router := chi.NewRouter()
-	router.Use(middleware.RequestID, middleware.RealIP, middleware.Recoverer, apiHeaders)
+	router.Use(middleware.RequestID, middleware.RealIP, middleware.Recoverer, apiHeaders, rejectCrossSiteWrites(options.AllowedOrigins))
 	router.With(privateNoStore).Get("/healthz", api.health)
 	router.Route("/api/v1", func(r chi.Router) {
 		r.Group(func(r chi.Router) {
@@ -285,7 +294,7 @@ func NewWithOptions(db *pgxpool.Pool, options Options) http.Handler {
 			r.Get("/calendar", api.listCalendar)
 			r.Get("/stats", api.stats)
 		})
-		r.With(privateNoStore).Post("/ai/answers", api.answerPublicQuestion)
+		r.With(privateNoStore, aiLimiter.middleware).Post("/ai/answers", api.answerPublicQuestion)
 		r.Group(func(r chi.Router) {
 			r.Use(privateNoStore)
 			if options.Auth != nil {
@@ -302,7 +311,7 @@ func NewWithOptions(db *pgxpool.Pool, options Options) http.Handler {
 			r.Get("/maps/themes", api.mapThemes)
 			r.Get("/maps/planning-areas", api.mapPlanningAreas)
 			r.Get("/maps/static", api.mapStatic)
-			r.Post("/ai/psle-plan", api.createPSLEPlan)
+			r.With(planLimiter.middleware).Post("/ai/psle-plan", api.createPSLEPlan)
 			if options.Auth != nil {
 				options.Auth.RegisterRoutes(r)
 				if options.Family != nil {

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -111,6 +112,13 @@ func main() {
 				AccessToken: os.Getenv("ONEMAP_ACCESS_TOKEN"),
 			}),
 			QuestionBankAssetRoot: env("QUESTION_BANK_ASSET_ROOT", "data/derived/question-bank/assets"),
+			AllowedOrigins:        append([]string{siteURL}, envList("API_ALLOWED_ORIGINS")...),
+			PublicAIRateLimit: httpapi.RateLimitConfig{
+				PerClientPerMinute: envFloat("AI_PUBLIC_RATE_PER_MINUTE"),
+				PerClientBurst:     envInt("AI_PUBLIC_RATE_BURST"),
+				GlobalPerMinute:    envFloat("AI_PUBLIC_GLOBAL_RATE_PER_MINUTE"),
+				GlobalBurst:        envInt("AI_PUBLIC_GLOBAL_RATE_BURST"),
+			},
 		}),
 		ReadHeaderTimeout: envDuration("HTTP_READ_HEADER_TIMEOUT", 5*time.Second),
 		ReadTimeout:       envDuration("HTTP_READ_TIMEOUT", 15*time.Second),
@@ -157,6 +165,34 @@ func envBool(key string, fallback bool) bool {
 	default:
 		return fallback
 	}
+}
+
+// envList splits a comma-separated variable, dropping empty entries.
+func envList(key string) []string {
+	var values []string
+	for _, value := range strings.Split(os.Getenv(key), ",") {
+		if value = strings.TrimSpace(value); value != "" {
+			values = append(values, value)
+		}
+	}
+	return values
+}
+
+// envFloat and envInt return 0 when unset or invalid so callers fall back to defaults.
+func envFloat(key string) float64 {
+	value, err := strconv.ParseFloat(strings.TrimSpace(os.Getenv(key)), 64)
+	if err != nil || value <= 0 {
+		return 0
+	}
+	return value
+}
+
+func envInt(key string) int {
+	value, err := strconv.Atoi(strings.TrimSpace(os.Getenv(key)))
+	if err != nil || value <= 0 {
+		return 0
+	}
+	return value
 }
 
 func envDuration(key string, fallback time.Duration) time.Duration {

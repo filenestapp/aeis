@@ -200,6 +200,14 @@ sgexam-papers sgexam-pdfs all
 | `GRADING_MODEL_*` | 兼容 OpenAI 的批改模型；`GRADING_MODEL_ROLLOUT_PERCENT` 控制灰度 |
 | `OPENROUTER_API_KEY`、`AI_EMBEDDING_*`、`AI_CHAT_*` | RAG embedding 与问答模型 |
 | `RAG_DATABASE_URL` | 未设置或不可连接时，API 会自动关闭向量检索（只记 warning） |
+| `AI_PUBLIC_RATE_*`、`AI_PUBLIC_GLOBAL_RATE_*` | 匿名 `/ai/answers` 的按客户端与全局限流（默认每客户端 4 次/分钟、突发 8；全局 60 次/分钟、突发 120）。`/ai/psle-plan` 使用代码内默认值（每客户端 30 次/分钟） |
+| `API_ALLOWED_ORIGINS` | 除 `NEXT_PUBLIC_SITE_URL` 外，允许直接向 API 发写请求的浏览器 Origin（逗号分隔）；其他 Origin 的写请求返回 403 |
+
+### 公开接口防护（2026-11-10 新增）
+
+- 限流在 Go 内存中实现（`api/internal/httpapi/request_guards.go`），**单实例有效**；多实例部署需改为共享存储（如 Redis）或在网关层限流。
+- 客户端 IP 由 Next.js 通过 `X-Forwarded-For` 转发（`web/src/lib/client-ip.ts`），Go 用 chi `RealIP` 读取。若 Next.js 前面没有覆盖该 header 的可信代理，访客可以伪造它；此时全局上限仍限制总花费。生产部署应让负载均衡器重写 `X-Forwarded-For`。
+- compose 中 API 端口只绑定 `127.0.0.1`；浏览器只应经由 web 服务访问 API。
 
 ### ⚠️ 密钥安全（交接前必须处理）
 

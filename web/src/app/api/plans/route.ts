@@ -1,18 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const API_URL = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:18080";
+import { forwardedClientHeaders } from "@/lib/client-ip";
+import { API_INTERNAL_URL, trustedRequestOrigin } from "@/lib/server-api";
 
 export async function POST(request: NextRequest) {
+  if (!trustedRequestOrigin(request)) {
+    return NextResponse.json({ error: "request origin is not allowed" }, { status: 403 });
+  }
   try {
     const body = await request.text();
-    const response = await fetch(`${API_URL}/api/v1/ai/psle-plan`, {
+    const response = await fetch(`${API_INTERNAL_URL}/api/v1/ai/psle-plan`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...forwardedClientHeaders(request.headers) },
       body,
       cache: "no-store",
     });
     const payload = await response.json();
-    return NextResponse.json(payload, { status: response.status });
+    const headers = new Headers();
+    const retryAfter = response.headers.get("retry-after");
+    if (retryAfter) headers.set("Retry-After", retryAfter);
+    return NextResponse.json(payload, { status: response.status, headers });
   } catch {
     return NextResponse.json({ error: "planning service unavailable" }, { status: 503 });
   }
