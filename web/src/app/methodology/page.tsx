@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { getMethodologyContent } from "@/lib/methodology-content";
 import { getRequestLocale } from "@/lib/request-locale";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const content = getMethodologyContent(locale);
-  return { title: content.metadata.title, description: content.metadata.description, alternates: { canonical: `/${locale}/methodology` } };
+  return { title: content.metadata.title, description: content.metadata.description, alternates: localeAlternates(locale, "/methodology") };
 }
 
 export default async function Methodology() {

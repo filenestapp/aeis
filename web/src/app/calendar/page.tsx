@@ -9,11 +9,13 @@ import { localizedPath } from "@/lib/locale";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getSiteName, SITE_URL } from "@/lib/site";
 import styles from "./calendar.module.css";
+import { defaultShareImages, localeAlternates } from "@/lib/seo";
+import { getSiteMetadataContent } from "@/lib/site-metadata-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const content = getCalendarContent(locale);
-  return { title: content.metadata.title, description: content.metadata.description, alternates: { canonical: `/${locale}/calendar` }, openGraph: { title: `${content.metadata.title}｜${getSiteName(locale)}`, description: content.metadata.socialDescription, url: `/${locale}/calendar` } };
+  return { title: content.metadata.title, description: content.metadata.description, alternates: localeAlternates(locale, "/calendar"), openGraph: { images: defaultShareImages(getSiteMetadataContent(locale).imageAlt), title: `${content.metadata.title}｜${getSiteName(locale)}`, description: content.metadata.socialDescription, url: `/${locale}/calendar` } };
 }
 
 type Props = { searchParams: Promise<{ year?: string }> };

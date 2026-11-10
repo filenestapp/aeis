@@ -9,11 +9,12 @@ import { getRequestLocale } from "@/lib/request-locale";
 import { getSchoolDirectoryContent } from "@/lib/school-directory-content";
 import { SITE_URL } from "@/lib/site";
 import styles from "./schools.module.css";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const content = getSchoolDirectoryContent(locale);
-  return { title: content.metadata.title, description: content.metadata.description, alternates: { canonical: `/${locale}/schools` } };
+  return { title: content.metadata.title, description: content.metadata.description, alternates: localeAlternates(locale, "/schools") };
 }
 
 export default async function SchoolsPage({ searchParams }: { searchParams: Promise<{ q?: string; level?: string; page?: string }> }) {

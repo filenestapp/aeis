@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/json-ld";
 import { getSchoolList } from "@/lib/api";
 import { getHomePlannerContent } from "@/lib/home-planner-content";
 import { getRequestLocale } from "@/lib/request-locale";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -11,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: content.metadata.title,
     description: content.metadata.description,
-    alternates: { canonical: `/${locale}` },
+    alternates: localeAlternates(locale, "/"),
   };
 }
 

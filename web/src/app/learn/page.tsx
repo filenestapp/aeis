@@ -16,6 +16,7 @@ import { getRequestLocale } from "@/lib/request-locale";
 import { resolveStudentList } from "@/lib/student-data";
 import { getSiteName, SITE_URL } from "@/lib/site";
 import styles from "./learn.module.css";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: content.pageTitle,
     description: learning.description,
-    alternates: { canonical: localizedPath(locale, "/learn") },
+    alternates: localeAlternates(locale, "/learn"),
     openGraph: { type: "website", url: localizedPath(locale, "/learn"), title: `${learning.breadcrumbCurrent}｜${siteName}`, description: learning.title },
   };
 }

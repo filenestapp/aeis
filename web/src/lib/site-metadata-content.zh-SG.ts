@@ -4,6 +4,6 @@ export const siteMetadataContent = {
   description: "面向新加坡本地与国际家庭的学校和升学数据平台，提供 P1 Registration、AEIS、PSLE COP、DSA、CCA、Poly 与大学 IGP、学费及升学路径。",
   socialTitle: "从孩子的阶段出发，找到下一步",
   socialDescription: "新加坡学校与升学规划数据。",
-  imageAlt: "新加坡家庭共同规划升学路径",
+  imageAlt: "新加坡滨海湾天际线水彩插画",
   organizationDescription: "新加坡学校与升学信息平台。",
 } as const;

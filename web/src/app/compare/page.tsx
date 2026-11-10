@@ -10,11 +10,12 @@ import { localizedPath } from "@/lib/locale";
 import { getRequestLocale } from "@/lib/request-locale";
 import { SITE_URL } from "@/lib/site";
 import styles from "./compare.module.css";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const content = getComparisonContent(locale);
-  return { title: content.metadata.title, description: content.metadata.description, alternates: { canonical: `/${locale}/compare` } };
+  return { title: content.metadata.title, description: content.metadata.description, alternates: localeAlternates(locale, "/compare") };
 }
 
 function valuesFromQuery(value?: string | string[]) {

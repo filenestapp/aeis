@@ -5,6 +5,7 @@ import { getP1ParentVolunteers } from "@/lib/api";
 import { getP1ParentVolunteerContent } from "@/lib/p1-parent-volunteer-content";
 import { getRequestLocale } from "@/lib/request-locale";
 import { localizedPath } from "@/lib/locale";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -12,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${content.title} | Singapore Education Navigator`,
     description: content.description,
-    alternates: { canonical: localizedPath(locale, "/guides/p1-registration/pv") },
+    alternates: localeAlternates(locale, "/guides/p1-registration/pv"),
   };
 }
 

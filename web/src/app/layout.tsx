@@ -6,6 +6,7 @@ import { getRequestLocale } from "@/lib/request-locale";
 import { getSiteMetadataContent } from "@/lib/site-metadata-content";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -16,9 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${content.name}｜${content.title}`, template: `%s｜${content.name}` },
     description: content.description,
     applicationName: content.name,
-    alternates: { canonical: localePath, languages: { "zh-SG": "/zh-SG", "en-SG": "/en-SG", "x-default": "/zh-SG" } },
-    openGraph: { type: "website", locale: locale.replace("-", "_"), url: localePath, siteName: content.name, title: `${content.name}｜${content.socialTitle}`, description: content.socialDescription, images: [{ url: "/assets/family-journey.png", width: 560, height: 210, alt: content.imageAlt }] },
-    twitter: { card: "summary_large_image", title: content.name, description: content.socialDescription, images: ["/assets/family-journey.png"] },
+    alternates: localeAlternates(locale, "/"),
+    openGraph: { type: "website", locale: locale.replace("-", "_"), url: localePath, siteName: content.name, title: `${content.name}｜${content.socialTitle}`, description: content.socialDescription, images: [{ url: "/assets/og-default.jpg", width: 1200, height: 630, alt: content.imageAlt }] },
+    twitter: { card: "summary_large_image", title: content.name, description: content.socialDescription, images: ["/assets/og-default.jpg"] },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   };
 }

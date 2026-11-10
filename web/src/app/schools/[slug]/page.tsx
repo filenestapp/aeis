@@ -15,6 +15,8 @@ import { schoolCutoffContent } from "@/lib/school-cutoff-content.zh-SG";
 import { schoolContent } from "@/lib/school-content.zh-SG";
 import { getSiteName, SITE_URL } from "@/lib/site";
 import styles from "./school.module.css";
+import { canonicalUrl, defaultShareImages, localeAlternates } from "@/lib/seo";
+import { getSiteMetadataContent } from "@/lib/site-metadata-content";
 
 type Props = { params: Promise<{ slug: string }> };
 type Fact = [string, string | number | boolean | undefined];
@@ -75,11 +77,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const detail = await getSchool(slug);
   if (!detail) return { title: locale === "en-SG" ? "School not found" : "学校未找到", robots: { index: false, follow: false } };
   const school = detail.data;
+  const shareDescription = locale === "en-SG" ? `Public school profile and historical data for ${school.name}.` : `${school.name} 的公开学校资料与历年数据。`;
   return {
     title: locale === "en-SG" ? `${school.name} | school profile and historical data` : `${school.name}｜学校资料与历年数据`,
     description: locale === "en-SG" ? `Public profile for ${school.name}: location, programmes, current CCAs, historical admission references, PSLE insights, and event records.` : `${school.name} 的公开学校资料：位置、课程、当前 CCA、历年 P1 与录取参考、PSLE 学业表现和赛事记录。`,
-    alternates: { canonical: `/${locale}/schools/${school.slug}` },
-    openGraph: { title: `${school.name}｜${getSiteName(locale)}`, description: locale === "en-SG" ? `Public school profile and historical data for ${school.name}.` : `${school.name} 的公开学校资料与历年数据。`, url: `/${locale}/schools/${school.slug}` },
+    alternates: localeAlternates(locale, `/schools/${school.slug}`),
+    openGraph: { type: "website", title: `${school.name}｜${getSiteName(locale)}`, description: shareDescription, url: `/${locale}/schools/${school.slug}`, images: defaultShareImages(getSiteMetadataContent(locale).imageAlt) },
+    twitter: { card: "summary_large_image", title: `${school.name}｜${getSiteName(locale)}`, description: shareDescription, images: ["/assets/og-default.jpg"] },
   };
 }
 
@@ -101,7 +105,12 @@ export default async function SchoolPage({ params }: Props) {
     performanceInsights = [],
     institutionStatistics = [],
   } = detail;
-  if (locale === "en-SG") return <PublicSchoolProfile detail={detail} />;
+  const schoolURL = canonicalUrl(locale, `/schools/${school.slug}`);
+  const jsonLd = [
+    { "@context": "https://schema.org", "@type": "EducationalOrganization", "@id": `${SITE_URL}/schools/${school.slug}#school`, name: school.name, url: schoolURL, mainEntityOfPage: schoolURL, address: school.address ? { "@type": "PostalAddress", streetAddress: school.address, postalCode: school.postalCode, addressCountry: "SG" } : undefined, geo: school.latitude !== undefined && school.longitude !== undefined ? { "@type": "GeoCoordinates", latitude: school.latitude, longitude: school.longitude } : undefined, telephone: school.phone || undefined, sameAs: school.website ? [school.website] : undefined },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: locale === "en-SG" ? "Home" : "首页", item: canonicalUrl(locale, "/") }, { "@type": "ListItem", position: 2, name: locale === "en-SG" ? "Schools" : "找学校", item: canonicalUrl(locale, "/schools") }, { "@type": "ListItem", position: 3, name: school.name }] },
+  ];
+  if (locale === "en-SG") return <><JsonLd data={jsonLd} /><PublicSchoolProfile detail={detail} /></>;
   const stage = levelNames[school.level] ?? school.level;
   const dataCount = cutoffs.length + p1Registration.length + ccaOutcomes.length + ccaRankings.length + currentCCAs.length + programmes.length + nsgEvents.length + performanceInsights.length + institutionStatistics.length;
   const latestP1 = latestYear(p1Registration.map((row) => row.year));
@@ -137,10 +146,6 @@ export default async function SchoolPage({ params }: Props) {
   const officialWebsiteDescription = typeof school.extra?.officialWebsiteDescription === "string" ? school.extra.officialWebsiteDescription : undefined;
   const hasOfficialWebsiteSection = school.level === "private" && Boolean(officialWebsiteStatusLabel || officialWebsiteTitle || officialWebsiteDescription || officialLinkGroups.length > 0);
   const extraFacts = school.extra ? Object.entries(school.extra).filter(([label]) => !internalExtraKeys.has(label)) : [];
-  const jsonLd = [
-    { "@context": "https://schema.org", "@type": "EducationalOrganization", "@id": `${SITE_URL}/schools/${school.slug}#school`, name: school.name, url: `${SITE_URL}/schools/${school.slug}`, address: school.address ? { "@type": "PostalAddress", streetAddress: school.address, postalCode: school.postalCode, addressCountry: "SG" } : undefined, sameAs: school.website ? [school.website] : undefined },
-    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "首页", item: SITE_URL }, { "@type": "ListItem", position: 2, name: "找学校", item: `${SITE_URL}/schools` }, { "@type": "ListItem", position: 3, name: school.name }] },
-  ];
   const compareHref = `/compare?school=${encodeURIComponent(school.slug)}`;
   const loginHref = `/login?next=${encodeURIComponent(`/schools/${school.slug}`)}`;
   const planHref = `/login?next=${encodeURIComponent(`/plan?school=${school.slug}`)}`;

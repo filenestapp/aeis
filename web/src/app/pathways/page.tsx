@@ -8,12 +8,13 @@ import { localizedPath } from "@/lib/locale";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getSiteName, SITE_URL } from "@/lib/site";
 import styles from "./pathways.module.css";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const content = getPathwayContent(locale);
   const siteName = getSiteName(locale);
-  return { title: content.metadata.title, description: content.metadata.description, alternates: { canonical: `/${locale}/pathways` }, openGraph: { type: "website", url: `/${locale}/pathways`, title: `${content.metadata.title}｜${siteName}`, description: content.metadata.socialDescription, images: [{ url: "/assets/pathway-family.png", width: 480, height: 320, alt: content.metadata.imageAlt }] } };
+  return { title: content.metadata.title, description: content.metadata.description, alternates: localeAlternates(locale, "/pathways"), openGraph: { type: "website", url: `/${locale}/pathways`, title: `${content.metadata.title}｜${siteName}`, description: content.metadata.socialDescription, images: [{ url: "/assets/pathway-family.png", width: 480, height: 320, alt: content.metadata.imageAlt }] } };
 }
 
 export default async function PathwaysPage({ searchParams }: { searchParams: Promise<{ stage?: string }> }) {

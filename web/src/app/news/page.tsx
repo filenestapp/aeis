@@ -5,6 +5,7 @@ import { getContentPageContent } from "@/lib/content-page-content";
 import { localizedPath } from "@/lib/locale";
 import { getRequestLocale } from "@/lib/request-locale";
 import styles from "../content.module.css";
+import { localeAlternates } from "@/lib/seo";
 
 type Props = { searchParams: Promise<{ page?: string }> };
 const PAGE_SIZE = 24;
@@ -13,7 +14,7 @@ const date = (value: string, locale: string) => new Intl.DateTimeFormat(locale, 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const copy = getContentPageContent(locale).news;
-  return { title: copy.metadataTitle, description: copy.metadataDescription, alternates: { canonical: localizedPath(locale, "/news"), languages: { "zh-SG": "/zh-SG/news", "en-SG": "/en-SG/news" } } };
+  return { title: copy.metadataTitle, description: copy.metadataDescription, alternates: localeAlternates(locale, "/news") };
 }
 
 export default async function NewsPage({ searchParams }: Props) {

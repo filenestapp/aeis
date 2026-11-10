@@ -6,11 +6,12 @@ import { getKnowledgeContent } from "@/lib/knowledge-content";
 import { localizedPath } from "@/lib/locale";
 import { getRequestLocale } from "@/lib/request-locale";
 import styles from "./knowledge.module.css";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const content = getKnowledgeContent(locale);
-  return { title: content.metadata.title, description: content.metadata.description, alternates: { canonical: `/${locale}/knowledge` } };
+  return { title: content.metadata.title, description: content.metadata.description, alternates: localeAlternates(locale, "/knowledge") };
 }
 
 function matchesTrack(item: ContentDocument, matchPattern: string) {
