@@ -213,7 +213,7 @@ sgexam-papers sgexam-pdfs all
 
 ### 7.1 仓库与流程
 
-- **项目目录不是 git 仓库**，没有任何版本历史。交接前建议 `git init`，补全 `.gitignore`（`tmp/`、`build/`、`output/`、`backups/`、`.artifacts/`、`*.png` 截图、`.remember/`、`.playwright-mcp/`），完成首次提交。
+- 2026-11-10 起项目根目录是 git 仓库（分支 `main`，**尚无远程仓库**）。`web/` 原为独立仓库，其 8 个提交已合并进根仓库历史（查看：`git log 6969b43^2`）；原 `web/.git` 备份在 `../aeis-web-git-backup-20261110`，确认无误后可删除。`.gitignore` 排除 `data/`、`backups/`、`output/`、`tmp/`、`.env*`（保留 `.env.example`）、QA 截图与构建产物。接手人需要创建远程仓库并推送。
 - 没有 CI，没有生产部署配置（只有 `compose.yaml` 与各 Dockerfile）。
 - `db/migrations/` 有两个 `033_*`（`033_repair_private_institution_coordinates.sql`、`033_saved_comparisons.sql`），执行顺序依赖文件名排序，后续新增迁移从 `057` 开始编号。
 - `web/README.md` 仍是 create-next-app 模板。
@@ -231,7 +231,7 @@ sgexam-papers sgexam-pdfs all
 
 ### 7.3 建议的接手优先级
 
-1. 轮换泄露的 key；建立 git 仓库与首次提交。
+1. （内部事项，见私有仓库。）
 2. 处理 launchd 常驻任务；导出两个数据库与 `data/` 的交付方案。
 3. 在干净环境中跑通第 3.3 节全部测试并记录结果，建立 CI。
 4. 刷新全部采集数据，清理僵尸 `crawl_runs`。
