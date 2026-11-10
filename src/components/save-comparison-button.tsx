@@ -3,10 +3,15 @@
 import Link from "next/link";
 import { BookmarkSimple, Check, CircleNotch } from "@phosphor-icons/react";
 import { useState } from "react";
-import { comparisonContent as content } from "@/lib/comparison-content.zh-SG";
+import { useLocale } from "@/components/locale-provider";
+import { getComparisonContent } from "@/lib/comparison-content";
+import { createIdempotencyKey } from "@/lib/idempotency-key";
+import { localizedPath } from "@/lib/locale";
 import styles from "./save-comparison-button.module.css";
 
 export function SaveComparisonButton({ schoolSlugs }: Readonly<{ schoolSlugs: string[] }>) {
+  const locale = useLocale();
+  const content = getComparisonContent(locale);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "unauthenticated" | "error">("idle");
 
   async function save() {
@@ -22,7 +27,7 @@ export function SaveComparisonButton({ schoolSlugs }: Readonly<{ schoolSlugs: st
       const studentId = studentsPayload.data?.currentStudentId;
       const response = await fetch("/api/comparisons", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": createIdempotencyKey("comparison-save") },
         body: JSON.stringify({ title: content.familyTitle, schoolSlugs, ...(studentId ? { studentId } : {}) }),
       });
       if (response.status === 401) {
@@ -36,7 +41,7 @@ export function SaveComparisonButton({ schoolSlugs }: Readonly<{ schoolSlugs: st
     }
   }
 
-  if (state === "unauthenticated") return <Link className={styles.signIn} href="/login">{content.signIn}</Link>;
+  if (state === "unauthenticated") return <Link className={styles.signIn} href={localizedPath(locale, "/login")}>{content.signIn}</Link>;
   if (state === "saved") return <span className={styles.saved}><Check size={16} weight="bold" />{content.saved}</span>;
   return <div className={styles.action}><button type="button" onClick={() => void save()} disabled={state === "saving"}><span>{state === "saving" ? <CircleNotch size={16} className={styles.spinner} /> : <BookmarkSimple size={16} />}</span>{state === "saving" ? content.saving : content.save}</button>{state === "error" && <small role="alert">{content.error}</small>}</div>;
 }

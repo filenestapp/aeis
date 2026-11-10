@@ -19,7 +19,7 @@ function profile(overrides: Partial<StudentProfile> = {}): StudentProfile {
     onboardingStatus: "in_progress",
     onboardingStep: 1,
     profileVersion: 1,
-    completeness: { completedGroups: 1, totalGroups: 4, percent: 25 },
+    completeness: { completedGroups: 1, totalGroups: 5, percent: 20 },
     fields: {},
     createdAt: "2026-08-16T00:00:00Z",
     updatedAt: "2026-08-16T00:00:00Z",
@@ -63,7 +63,7 @@ describe("StudentOnboarding", () => {
     const saved = profile({
       onboardingStep: 3,
       profileVersion: 3,
-      completeness: { completedGroups: 3, totalGroups: 4, percent: 75 },
+      completeness: { completedGroups: 4, totalGroups: 5, percent: 80 },
       fields: {
         citizenship: { key: "citizenship", status: "unknown", source: "user_provided", visibility: "family", confidence: "confirmed", version: 1, recordedAt: "2026-08-16T00:00:00Z" },
         postal_code: { key: "postal_code", status: "unknown", source: "user_provided", visibility: "family", confidence: "confirmed", version: 1, recordedAt: "2026-08-16T00:00:00Z" },
@@ -78,6 +78,9 @@ describe("StudentOnboarding", () => {
 
     fireEvent.change(screen.getByLabelText("身份"), { target: { value: "unknown" } });
     fireEvent.click(screen.getByRole("button", { name: /继续：目标偏好/ }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("学生性别"), { target: { value: "unknown" } });
+    fireEvent.click(screen.getByRole("button", { name: /继续：目标偏好/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const request = fetchMock.mock.calls[0][1] as RequestInit;
@@ -88,5 +91,21 @@ describe("StudentOnboarding", () => {
       { key: "current_school", status: "unknown" },
       { key: "estimated_psle_score", status: "unknown" },
     ]));
+  });
+
+  it("uses school search suggestions for the current-school field", async () => {
+    const initial = profile({ onboardingStep: 2, profileVersion: 2 });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: [{ slug: "teck-whye-primary", name: "Teck Whye Primary School", level: "primary", planningArea: "Choa Chu Kang" }] }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    })));
+    render(<StudentOnboarding initialStudent={initial} atLimit={false} />);
+
+    const schoolInput = screen.getByRole("combobox", { name: "目前学校" });
+    fireEvent.focus(schoolInput);
+    fireEvent.change(schoolInput, { target: { value: "teck" } });
+    await waitFor(() => expect(screen.getByRole("option", { name: /Teck Whye Primary School/ })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("option", { name: /Teck Whye Primary School/ }));
+    expect(schoolInput).toHaveValue("Teck Whye Primary School");
   });
 });

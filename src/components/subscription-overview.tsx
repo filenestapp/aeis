@@ -1,17 +1,21 @@
 import Link from "next/link";
 import { ArrowRight, Check, LockKey, ShieldCheck, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { useLocale } from "@/components/locale-provider";
 import type { CurrentContext } from "@/lib/auth-session";
 import { defaultFamilySubscription } from "@/lib/subscription-contract";
-import { subscriptionContent as content } from "@/lib/subscription-content.zh-SG";
+import { getSubscriptionContent } from "@/lib/subscription-content";
+import { localizedPath } from "@/lib/locale";
 import styles from "./subscription-overview.module.css";
 
-function roleCopy(role: CurrentContext["family"]["role"]) {
+function roleCopy(content: ReturnType<typeof getSubscriptionContent>, role: CurrentContext["family"]["role"]) {
   if (role === "family_owner") return content.roleOwner;
   if (role === "student") return content.roleStudent;
   return content.roleMember;
 }
 
 export function SubscriptionOverview({ context }: Readonly<{ context: CurrentContext }>) {
+  const locale = useLocale();
+  const content = getSubscriptionContent(locale);
   const snapshot = defaultFamilySubscription;
   return <div className={styles.page}>
     <header className={styles.hero}>
@@ -24,7 +28,7 @@ export function SubscriptionOverview({ context }: Readonly<{ context: CurrentCon
         <div className={styles.heading}><div><p className="eyebrow">01 · ACCESS</p><h2 id="current-access-title">{content.currentTitle}</h2></div><ShieldCheck size={26} weight="duotone" /></div>
         <p className={styles.body}>{content.currentBody}</p>
         <div className={styles.planRow}><strong className={styles.planName}>{snapshot.planName}</strong><span className={styles.status}>{content.statusLabels[snapshot.state]}</span><span className={styles.status}>{content.freeLabel}</span></div>
-        <div className={styles.role}><ShieldCheck size={17} weight="duotone" /> <span>{context.family.displayName} · {roleCopy(context.family.role)}</span></div>
+        <div className={styles.role}><ShieldCheck size={17} weight="duotone" /> <span>{context.family.displayName} · {roleCopy(content, context.family.role)}</span></div>
       </section>
       <section className={`${styles.card} ${styles.features}`} aria-labelledby="feature-title">
         <div className={styles.featureHeading}><p className="eyebrow">02 · ENTITLEMENTS</p><h2 id="feature-title">{content.featureTitle}</h2><p>{content.featureBody}</p></div>
@@ -38,7 +42,7 @@ export function SubscriptionOverview({ context }: Readonly<{ context: CurrentCon
           </article>;
         })}</div>
       </section>
-      <section className={`${styles.card} ${styles.beta}`} aria-labelledby="beta-title"><div><p className="eyebrow">03 · NEXT STEP</p><h2 id="beta-title">{content.betaTitle}</h2><p>{content.betaBody}</p></div><Link className={styles.action} href="/plan">{content.betaAction}<ArrowRight size={16} /></Link></section>
+      <section className={`${styles.card} ${styles.beta}`} aria-labelledby="beta-title"><div><p className="eyebrow">03 · NEXT STEP</p><h2 id="beta-title">{content.betaTitle}</h2><p>{content.betaBody}</p></div><Link className={styles.action} href={localizedPath(locale, "/plan")}>{content.betaAction}<ArrowRight size={16} /></Link></section>
       <p className={styles.privacy}><ShieldCheck size={15} weight="duotone" /> {content.privacyNote}</p>
     </div>
   </div>;

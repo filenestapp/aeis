@@ -1,3 +1,15 @@
 import type { Metadata } from "next";
-export const metadata:Metadata={title:"指标说明",description:"了解 P1、PSLE COP、JC L1R5、CCA 排名与大学 IGP 的定义与阅读方法。",alternates:{canonical:"/methodology"}};
-export default function Methodology(){return <article className="container content-page"><header className="page-hero"><p className="eyebrow">Metrics</p><h1>升学指标说明</h1><p>不同教育阶段的数据不能直接放在同一条排名轴上。本页说明各项结果的含义与阅读方式。</p></header><section><h2 className="section-title">先确认量尺再比较</h2><p className="muted">距离、需求标签和匹配度用于辅助规划；P1、COP、CCA 与大学 IGP 应按各自的定义分别理解。</p></section><section><h2>P1 Registration</h2><p>按学校、年份、phase 展示 vacancy、applicants、taken up 与 ballot detail。申请人数超过学额不等于所有申请者处于同一个抽签组别。</p></section><section><h2>中学与 JC</h2><p>中学使用 PSLE Achievement Level；JC 常见 L1R5。数值越低通常代表入学竞争更高，但课程、附属关系与分流必须一起阅读。</p></section><section><h2>大学 IGP</h2><p>IGP 是往年录取成绩分布参考，并非保证录取的硬性截分点。平台同时展示 grade profile、RP、GPA 与 intake。</p></section></article>}
+import { getMethodologyContent } from "@/lib/methodology-content";
+import { getRequestLocale } from "@/lib/request-locale";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const content = getMethodologyContent(locale);
+  return { title: content.metadata.title, description: content.metadata.description, alternates: { canonical: `/${locale}/methodology` } };
+}
+
+export default async function Methodology() {
+  const locale = await getRequestLocale();
+  const content = getMethodologyContent(locale);
+  return <article className="container content-page"><header className="page-hero"><p className="eyebrow">{content.hero.eyebrow}</p><h1>{content.hero.title}</h1><p>{content.hero.description}</p></header>{content.sections.map((section, index) => <section key={section.title}><h2 className={index === 0 ? "section-title" : undefined}>{section.title}</h2><p className={index === 0 ? "muted" : undefined}>{section.description}</p></section>)}</article>;
+}

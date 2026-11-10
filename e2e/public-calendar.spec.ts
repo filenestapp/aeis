@@ -24,7 +24,13 @@ test.describe("public academic calendar", () => {
 
     await page.getByRole("tab", { name: "月历" }).click();
     await expect(page.getByRole("heading", { name: /8月/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "8月17日星期一" })).toBeVisible();
+    const todayHeading = await page.evaluate(() => new Intl.DateTimeFormat("zh-SG", {
+      timeZone: "Asia/Singapore",
+      month: "long",
+      day: "numeric",
+      weekday: "long",
+    }).format(new Date()));
+    await expect(page.getByRole("heading", { name: todayHeading })).toBeVisible();
   });
 
   test("keeps the public calendar within a 390px viewport and offers a login continuation", async ({ page }, testInfo) => {

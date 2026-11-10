@@ -4,10 +4,16 @@ import { ArrowRight, BookmarkSimple, Buildings, CalendarBlank, ChartLineUp, Chec
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { OneMapPanel } from "@/components/one-map-loader";
+import { PublicSchoolProfile } from "@/components/public-school-profile";
 import { SchoolDataExplorer } from "@/components/school-data-explorer";
 import { getSchool } from "@/lib/api";
+import { getRequestLocale } from "@/lib/request-locale";
+import { buildP1OverviewAssessment } from "@/lib/p1-overview-assessment";
+import { buildSecondaryCutoffAssessment } from "@/lib/secondary-cutoff-assessment";
+import { p1RegistrationContent } from "@/lib/p1-registration-content.zh-SG";
+import { schoolCutoffContent } from "@/lib/school-cutoff-content.zh-SG";
 import { schoolContent } from "@/lib/school-content.zh-SG";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { getSiteName, SITE_URL } from "@/lib/site";
 import styles from "./school.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -54,20 +60,31 @@ function countLabel(count: number, singular: string, plural = `${singular}`) {
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
+function formatCutoffRange(range?: { low: number; high: number }, roundOutward = false) {
+  if (!range) return undefined;
+  const lowValue = roundOutward ? Math.floor(range.low) : range.low;
+  const highValue = roundOutward ? Math.ceil(range.high) : range.high;
+  const low = Number.isInteger(lowValue) ? String(lowValue) : lowValue.toFixed(1);
+  const high = Number.isInteger(highValue) ? String(highValue) : highValue.toFixed(1);
+  return low === high ? `AL ${low}` : `AL ${low}–${high}`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getRequestLocale();
   const { slug } = await params;
   const detail = await getSchool(slug);
-  if (!detail) return { title: "学校未找到", robots: { index: false, follow: false } };
+  if (!detail) return { title: locale === "en-SG" ? "School not found" : "学校未找到", robots: { index: false, follow: false } };
   const school = detail.data;
   return {
-    title: `${school.name}｜学校资料与历年数据`,
-    description: `${school.name} 的公开学校资料：位置、课程、当前 CCA、历年 P1 与录取参考、PSLE 学业表现和赛事记录。`,
-    alternates: { canonical: `/schools/${school.slug}` },
-    openGraph: { title: `${school.name}｜${SITE_NAME}`, description: `${school.name} 的公开学校资料与历年数据。`, url: `/schools/${school.slug}` },
+    title: locale === "en-SG" ? `${school.name} | school profile and historical data` : `${school.name}｜学校资料与历年数据`,
+    description: locale === "en-SG" ? `Public profile for ${school.name}: location, programmes, current CCAs, historical admission references, PSLE insights, and event records.` : `${school.name} 的公开学校资料：位置、课程、当前 CCA、历年 P1 与录取参考、PSLE 学业表现和赛事记录。`,
+    alternates: { canonical: `/${locale}/schools/${school.slug}` },
+    openGraph: { title: `${school.name}｜${getSiteName(locale)}`, description: locale === "en-SG" ? `Public school profile and historical data for ${school.name}.` : `${school.name} 的公开学校资料与历年数据。`, url: `/${locale}/schools/${school.slug}` },
   };
 }
 
 export default async function SchoolPage({ params }: Props) {
+  const locale = await getRequestLocale();
   const { slug } = await params;
   const detail = await getSchool(slug);
   if (!detail) notFound();
@@ -84,9 +101,16 @@ export default async function SchoolPage({ params }: Props) {
     performanceInsights = [],
     institutionStatistics = [],
   } = detail;
+  if (locale === "en-SG") return <PublicSchoolProfile detail={detail} />;
   const stage = levelNames[school.level] ?? school.level;
   const dataCount = cutoffs.length + p1Registration.length + ccaOutcomes.length + ccaRankings.length + currentCCAs.length + programmes.length + nsgEvents.length + performanceInsights.length + institutionStatistics.length;
   const latestP1 = latestYear(p1Registration.map((row) => row.year));
+  const p1Assessment = school.level === "primary" ? buildP1OverviewAssessment(p1Registration) : undefined;
+  const p1Summary = p1Assessment ? p1RegistrationContent.overview.assessment[p1Assessment.level] : undefined;
+  const secondaryCutoffAssessment = school.level === "secondary" ? buildSecondaryCutoffAssessment(cutoffs) : undefined;
+  const cutoffSummary = secondaryCutoffAssessment?.forecast
+    ? formatCutoffRange(secondaryCutoffAssessment.forecast, true)
+    : formatCutoffRange(secondaryCutoffAssessment?.observed);
   const latestEvent = latestYear(nsgEvents.flatMap((row) => row.eventYear ? [row.eventYear] : []));
   const facts: Fact[] = [
     ["教育阶段", stage], ["MOE School Code", school.moeSchoolCode], ["地区", school.planningArea], ["分区", school.zone],
@@ -96,7 +120,7 @@ export default async function SchoolPage({ params }: Props) {
     ["Integrated Programme", yesNo(school.integratedProgramme)], ["纬度", school.latitude], ["经度", school.longitude],
   ].filter(([, item]) => item !== undefined && item !== "") as Fact[];
   const mapMarkers = school.latitude !== undefined && school.longitude !== undefined && school.latitude >= 1.1 && school.latitude <= 1.5 && school.longitude >= 103.5 && school.longitude <= 104.2
-    ? [{ id: String(school.id), latitude: school.latitude, longitude: school.longitude, title: school.name, subtitle: [school.address, school.postalCode].filter(Boolean).join(" · ") }]
+    ? [{ id: String(school.id), latitude: school.latitude, longitude: school.longitude, title: school.name, level: school.level, subtitle: [school.address, school.postalCode].filter(Boolean).join(" · ") }]
     : [];
   const programmeLinks = officialLinks(school.extra);
   const officialLinkGroups: OfficialLinkGroup[] = [
@@ -158,7 +182,7 @@ export default async function SchoolPage({ params }: Props) {
         <div className={styles.signalGrid}>
           <div><span>教育阶段</span><strong>{stage}</strong><small>{school.gender || "招生性别待补充"}</small></div>
           <div><span>位置</span><strong>{school.planningArea || "待确认"}</strong><small>{school.postalCode ? `邮编 ${school.postalCode}` : "地区资料待补充"}</small></div>
-          <div><span>历年参考</span><strong>{school.latestCutoff === undefined ? "暂未整理" : school.latestCutoff}</strong><small>{school.latestCutoffYear ? `最新 ${school.latestCutoffYear}` : "录取参考区间"}</small></div>
+          <div><span>{school.level === "primary" ? "P1 入学评估" : "历年参考"}</span><strong>{school.latestCutoff !== undefined ? school.latestCutoff : cutoffSummary || (p1Summary ? <Link href="/guides/p1-registration">{p1Summary}</Link> : p1Registration.length ? "近3年数据不足" : "暂未整理")}</strong><small>{school.latestCutoffYear ? `最新 ${school.latestCutoffYear}` : secondaryCutoffAssessment?.forecast ? schoolCutoffContent.forecastHint(secondaryCutoffAssessment.nextYear, secondaryCutoffAssessment.comparableYears[0], secondaryCutoffAssessment.comparableYears.at(-1)) : p1Assessment ? `${p1Assessment.comparableYears} 个可比年份 · P1 专题` : p1Registration.length ? "近3年评估资料不足" : "录取参考区间"}</small></div>
           <div><span>公开记录</span><strong>{dataCount}</strong><small>可按年份与类别筛选</small></div>
         </div>
       </article>

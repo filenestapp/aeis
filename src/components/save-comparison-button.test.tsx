@@ -22,6 +22,6 @@ describe("SaveComparisonButton", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
     render(<SaveComparisonButton schoolSlugs={["school-one", "school-two"]} />);
     await user.click(screen.getByRole("button", { name: "保存到我的规划" }));
-    await waitFor(() => expect(screen.getByRole("link", { name: "登录后保存比较" })).toHaveAttribute("href", "/login"));
+    await waitFor(() => expect(screen.getByRole("link", { name: "登录后保存比较" })).toHaveAttribute("href", "/zh-SG/login"));
   });
 });

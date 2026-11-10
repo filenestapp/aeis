@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { API_INTERNAL_URL, readJSONResponse, SESSION_COOKIE_NAME, trustedRequestOrigin, unavailableResponse } from "@/lib/server-api";
+import { API_INTERNAL_URL, readJSONResponse, setSessionCookie, trustedRequestOrigin, unavailableResponse } from "@/lib/server-api";
 import type { SessionUser } from "@/lib/auth-contract";
 
 type VerifyPayload = {
@@ -31,22 +31,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(payload, { status: response.status, headers: { "Cache-Control": "private, no-store" } });
     }
 
-    const expiresAt = new Date(payload.data.expiresAt);
     const result = NextResponse.json({ data: { user: payload.data.user, expiresAt: payload.data.expiresAt } }, {
       status: 200,
       headers: { "Cache-Control": "private, no-store", Pragma: "no-cache" },
     });
-    result.cookies.set({
-      name: SESSION_COOKIE_NAME,
-      value: payload.data.sessionToken,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      expires: expiresAt,
-      priority: "high",
-    });
-    return result;
+    return setSessionCookie(result, payload.data.sessionToken, payload.data.expiresAt);
   } catch {
     return unavailableResponse();
   }

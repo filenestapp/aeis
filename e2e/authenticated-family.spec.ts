@@ -8,6 +8,7 @@ test.describe("authenticated family journey", () => {
     try {
       await test.step("sign in with the development challenge link", async () => {
         await page.goto("/login");
+        await page.getByRole("tab", { name: "邮箱验证码登录" }).click();
         await page.getByLabel("邮箱地址").fill(email);
         await page.getByRole("button", { name: "发送登录链接" }).click();
         await expect(page.getByRole("link", { name: "开发环境：打开登录链接" })).toBeVisible();
@@ -33,6 +34,9 @@ test.describe("authenticated family journey", () => {
         await page.getByRole("button", { name: /继续：当前情况/ }).click();
 
         await page.getByLabel("身份").selectOption("singapore_citizen");
+        await page.getByLabel("学生性别").selectOption("male");
+        await page.getByRole("combobox", { name: "目前学校" }).fill("teck");
+        await page.getByRole("option", { name: /Teck Whye Primary School/ }).click();
         await page.getByRole("button", { name: /继续：目标偏好/ }).click();
 
         await page.locator('label:has(input[name="priority"][value="balanced"])').click();
@@ -42,7 +46,7 @@ test.describe("authenticated family journey", () => {
         await expect(page.getByRole("heading", { name: "学生档案已建立" })).toBeVisible();
         await page.getByRole("link", { name: "进入我的规划" }).click();
         await expect(page).toHaveURL(/\/plan$/);
-        await expect(page.getByRole("heading", { name: "欢迎回来，从孩子的当前情况开始" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "我的升学规划" })).toBeVisible();
         await expect(page).toHaveScreenshot("plan-empty.png", {
           fullPage: true,
           animations: "disabled",
@@ -60,6 +64,8 @@ test.describe("authenticated family journey", () => {
       await test.step("enable an in-app notification preference", async () => {
         await page.goto("/account/family");
         await expect(page.getByRole("heading", { name: "家庭协作" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "学生档案" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "添加学生档案" })).toBeVisible();
         await expect(page.getByRole("heading", { name: "我的提醒偏好" })).toBeVisible();
         const newsRow = page.locator('[class*="notificationRow"]').filter({ hasText: "教育资讯摘要" });
         await expect(newsRow).toBeVisible();

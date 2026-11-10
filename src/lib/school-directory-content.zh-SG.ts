@@ -1,0 +1,37 @@
+import type { SchoolDirectoryContent } from "./school-directory-content";
+
+export const schoolDirectoryContent = {
+  metadata: {
+    title: "找学校｜新加坡学校公开目录",
+    description: "公开查询新加坡小学、中学、JC、Poly 与大学，比较地区、课程、历年录取参考和升学路径；无需登录即可开始。",
+  },
+  breadcrumb: { home: "首页", schools: "找学校" },
+  hero: { title: "找到适合孩子下一站的学校", description: "从阶段、距离和学校特色开始，公开查看学校资料，再决定要不要建立家庭升学规划。", compare: "先比较 2–3 所学校" },
+  map: { summary: "按地图查看当前结果", coordinates: (count: number) => `${count} 所学校有坐标` },
+  levels: { primary: "小学", secondary: "中学", jc: "JC", polytechnic: "Poly", university: "大学", mixed: "混合学段" },
+  filters: [{ value: "", label: "全部阶段" }, { value: "primary", label: "小学" }, { value: "secondary", label: "中学" }, { value: "jc", label: "JC" }, { value: "polytechnic", label: "Poly" }, { value: "university", label: "大学" }],
+  search: { eyebrow: "PUBLIC SCHOOL FINDER", title: "先说你在意什么，再缩小选择", description: "公开查看学校资料、历年参考和路径信息；需要保存或结合孩子情况分析时，再创建家庭档案。", label: "搜索学校、地区或关键字", placeholder: "例如 Ai Tong、Bishan、女子学校", submit: "开始查找", stageLabel: "教育阶段" },
+  results: {
+    eyebrow: "公开学校目录",
+    allSchools: "全部学校",
+    schoolsForLevel: (level: string) => `${level}学校`,
+    range: (from: number, to: number, total: number) => `${from}–${to} / ${total}`,
+    noMatches: "暂无匹配学校",
+    queryMatch: (query: string) => `名称包含“${query}”`,
+    noSignIn: "无需登录",
+    publicRecord: "公开资料",
+    reference: (value: number) => `参考 ${value}`,
+    referenceUnavailable: "暂未整理参考区间",
+    pending: "待确认",
+    facts: { historicalReference: "历年参考", location: "学校位置", pathway: "特色路径", details: "打开详情查看", integratedProgramme: "Integrated Programme", sap: "SAP / 双语" },
+    viewDetails: "查看完整资料",
+    addToCompare: "加入比较",
+    addedToCompare: "已加入比较",
+    comparisonFull: "已选满 3 所",
+    empty: { title: "还没有匹配到学校", description: "先保留一个条件，或者切换教育阶段；系统不会静默放宽你的筛选。", allSchools: "查看全部学校", clearSearch: "清除名称搜索" },
+    pagination: { label: "学校目录分页", page: (page: number, total: number) => `第 ${page} / ${total} 页`, previous: "← 上一页", next: "下一页 →" },
+  },
+  guide: { eyebrow: "从公开资料到家庭决定", title: "比较 2–3 所，再决定下一步", description: "公开数据帮你看懂差异；建立学生档案后，系统才会把阶段、目标和学习瓶颈连成可执行计划。", benefits: ["保存比较与候选清单", "按孩子情况解释适配点", "接收报名与升学提醒"], create: "免费建立家庭档案", note: "公开查询不受影响，无需信用卡。" },
+  method: { eyebrow: "如何阅读", title: "别只看一个数字", description: "距离、课程、学校文化和孩子的长期投入，应该与历年参考一起看。", link: "了解比较口径" },
+  compareBar: { selected: (count: number) => `已选 ${count} 所学校`, notice: "最多选择 3 所，公开比较不需要登录", clear: "清空", view: "查看比较" },
+} satisfies SchoolDirectoryContent;

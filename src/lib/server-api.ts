@@ -1,9 +1,30 @@
 import "server-only";
 
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 export const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:18080";
 export const SESSION_COOKIE_NAME = "sg_session";
+
+export function sessionCookieSecure() {
+  const configured = process.env.SESSION_COOKIE_SECURE?.trim().toLowerCase();
+  if (configured === "true") return true;
+  if (configured === "false") return false;
+  return process.env.NODE_ENV === "production";
+}
+
+export function setSessionCookie(response: NextResponse, sessionToken: string, expiresAt: string) {
+  response.cookies.set({
+    name: SESSION_COOKIE_NAME,
+    value: sessionToken,
+    httpOnly: true,
+    secure: sessionCookieSecure(),
+    sameSite: "lax",
+    path: "/",
+    expires: new Date(expiresAt),
+    priority: "high",
+  });
+  return response;
+}
 
 export async function readJSONResponse(response: Response): Promise<unknown> {
   const contentType = response.headers.get("content-type") ?? "";

@@ -27,6 +27,6 @@ describe("StudentComparisonContext", () => {
   it("offers sign-in without requesting private data when the session is missing", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
     render(<StudentComparisonContext schools={[school]} />);
-    await waitFor(() => expect(screen.getByRole("link", { name: "登录后查看适配提示" })).toHaveAttribute("href", "/login"));
+    await waitFor(() => expect(screen.getByRole("link", { name: "登录后查看适配提示" })).toHaveAttribute("href", "/zh-SG/login"));
   });
 });

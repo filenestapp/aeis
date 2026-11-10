@@ -1,6 +1,19 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("public school research", () => {
+  test("restores map-based school discovery and destination selection", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-1440", "The map interaction is covered on the desktop research layout.");
+    await page.goto("/schools");
+    await expect(page.getByText("按地图查看当前结果")).toBeVisible();
+    await expect(page.getByText("点击地图上的学校标记，选择学校后即可规划通勤路线。")).toBeVisible();
+    await expect(page.locator(".leaflet-marker-icon").first()).toBeVisible();
+
+    await page.locator(".leaflet-marker-icon").first().click();
+    await expect(page.getByRole("button", { name: "选择为目的地" })).toBeVisible();
+    await page.getByRole("button", { name: "选择为目的地" }).click();
+    await expect(page.getByText("目的地学校")).toBeVisible();
+  });
+
   test("filters the public directory and builds a comparison without signing in", async ({ page }) => {
     await page.goto("/schools");
     await expect(page.getByRole("heading", { name: "找到适合孩子下一站的学校" })).toBeVisible();

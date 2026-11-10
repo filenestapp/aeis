@@ -1,0 +1,28 @@
+import type { SubscriptionContent } from "./subscription-content";
+
+export const subscriptionContent = {
+  eyebrow: "ACCOUNT · ACCESS",
+  title: "Subscription and benefits",
+  description: "Use public information for research first. When your family is ready for a continuous planning and learning loop, bring the same student profile into the next step.",
+  currentTitle: "Current family access",
+  currentBody: "Public research remains free. Continuous planning and the learning centre are currently available as an invited-family preview; final plans and pricing will be confirmed before Beta.",
+  currentPlan: "Public research",
+  freeLabel: "Free forever",
+  previewLabel: "Family preview",
+  comingSoonLabel: "Coming soon",
+  roleOwner: "The family administrator will manage future subscriptions",
+  roleMember: "Subscriptions are managed by the family administrator; student and learning access follows family permissions",
+  roleStudent: "Students cannot manage billing; learning and planning access follows family permissions",
+  featureTitle: "Access boundaries",
+  featureBody: "Facts remain open. Continuous calculation and guided support stay in the family space.",
+  included: "Included",
+  preview: "Preview",
+  comingSoon: "Coming soon",
+  ownerAction: "Manage family members",
+  memberAction: "View family space",
+  betaTitle: "Upgrade when ready",
+  betaBody: "When plans, trial periods, and AI usage are confirmed, the family space will show clear pricing, billing, and cancellation rules. No payment method is needed now.",
+  betaAction: "Return to My plan",
+  privacyNote: "Subscription status never changes access to public school information. Student profiles, plans, and learning records are not deleted when access expires.",
+  statusLabels: { none: "Not subscribed", trialing: "Trial", active: "Active", pending: "Processing", failed: "Action needed", expired: "Expired" },
+} satisfies SubscriptionContent;

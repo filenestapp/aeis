@@ -1,4 +1,6 @@
-.page { display: grid; place-items: center; min-height: 100vh; padding: 24px; background: var(--paper); }
+.page { position: relative; display: grid; place-items: center; min-height: 100vh; padding: 24px; background: var(--paper); }
+.languageSwitch { position: absolute; top: 20px; right: 24px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted); }
+.languageSwitch:hover { color: var(--jade); background: var(--jade-soft); }
 .card { display: grid; justify-items: center; max-width: 500px; padding: 44px 38px; border: 1px solid var(--line); border-radius: 13px; background: #fff; text-align: center; box-shadow: 0 14px 40px rgba(35, 61, 52, .08); }
 .card > svg { margin-bottom: 19px; color: var(--jade); }
 .card h1 { margin: 7px 0 10px; color: var(--ink); font: 700 1.65rem/1.25 "Noto Serif SC", "Songti SC", serif; }

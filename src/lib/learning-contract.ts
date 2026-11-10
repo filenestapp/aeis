@@ -15,7 +15,7 @@ export type LearningAttempt = {
   id: string;
   position: number;
   status: string;
-  response?: { value?: string | number };
+  response?: { value?: string | number; hintsUsed?: number };
   question: LearningQuestion;
   updatedAt: string;
   submittedAt?: string;
@@ -27,16 +27,32 @@ export type LearningSession = {
   goalId?: string;
   bottleneckId?: string;
   taskId?: string;
+  assessmentFormId?: string;
   curriculumId: string;
   sessionType: string;
   subject: string;
   purpose: string;
   status: string;
   plannedMinutes: number;
+  startedAt?: string;
   currentPosition: number;
   attempts: LearningAttempt[];
   createdAt: string;
   updatedAt: string;
+};
+
+export type AssessmentForm = {
+  id: string;
+  subject: string;
+  grade: string;
+  formKind: "stage_check" | "whole_paper" | string;
+  title: string;
+  mode: "online" | "print" | string;
+  version: number;
+  questionCount: number;
+  totalMarks: number;
+  durationMinutes: number;
+  contentHash: string;
 };
 
 export type LearningSessionSummary = {
@@ -60,6 +76,10 @@ export type LearningTask = {
 };
 
 export type MasterySnapshot = {
+  subject?: string;
+  syllabusVersion?: string;
+  description?: string;
+  sourceUrl?: string;
   nodeKey: string;
   nodeTitle: string;
   state: "unseen" | "developing" | "needs_review" | "secure" | string;
@@ -74,6 +94,7 @@ export type MasterySnapshot = {
 };
 
 export type LearningPracticeRecommendation = {
+  subject?: string;
   nodeKey: string;
   nodeTitle: string;
   state: string;
@@ -135,13 +156,17 @@ export type LearningAnalytics = {
   history: LearningReviewHistory[];
 };
 
+export type StudyPlan = {generatedAt:string;reviewOn:string;weeklyMinutes:number;budgetAssumed:boolean;assessedSkills:number;availableSkills:number;actions:Array<{sourceUrl?:string;description?:string;subject:string;nodeKey:string;nodeTitle:string;sessionType:string;reason:string;minutes:number}>};
+
 export type LearningHome = {
+  studyPlan?: StudyPlan;
   sessions: LearningSessionSummary[];
   recommendedTask?: LearningTask;
   recommendedPractice?: LearningPracticeRecommendation;
   mastery: MasterySnapshot[];
   reviewDueCount: number;
   availableSubjects: Array<{ subject: LearningSubject; stage: string; grade: string; syllabusVersion: string }>;
+  assessments?: AssessmentForm[];
   analytics?: LearningAnalytics;
 };
 
@@ -208,7 +233,7 @@ function unwrap(value: unknown): Record<string, unknown> | undefined {
 export function parseLearningHome(value: unknown): LearningHome | undefined {
   const data = unwrap(value);
   if (!data || !Array.isArray(data.sessions) || !Array.isArray(data.availableSubjects)) return undefined;
-  return data as unknown as LearningHome;
+  return { ...data, assessments: Array.isArray(data.assessments) ? data.assessments : [] } as unknown as LearningHome;
 }
 
 export function parseLearningSession(value: unknown): LearningSession | undefined {

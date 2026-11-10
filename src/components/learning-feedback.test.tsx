@@ -16,7 +16,7 @@ describe("LearningFeedbackView", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<LearningFeedbackView initialFeedback={feedback} />);
 
-    expect(screen.getByRole("heading", { name: "关键判断正确，继续修正计算" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "部分步骤正确，继续完善作答" })).toBeInTheDocument();
     expect(screen.getByText("2. 完成检查")).toBeInTheDocument();
     await user.type(screen.getByRole("textbox", { name: "修改答案" }), "我会先做估算检查");
     await user.click(screen.getByRole("button", { name: "完成修改" }));
@@ -27,4 +27,11 @@ describe("LearningFeedbackView", () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/grading/reviews/review-1/appeal", expect.objectContaining({ method: "POST" })));
     expect(screen.getByText("复核申请已提交，原评分会保留，结果将在复核完成后更新。")).toBeInTheDocument();
   });
+});
+
+
+it("does not treat evidence eligibility or a stale met label as a correct answer", () => {
+ render(<LearningFeedbackView initialFeedback={{...feedback,items:[{...feedback.items[0],score:0,maxScore:1,criteria:[{id:"correctness",criterion:"Complete the question",score:0,maxScore:1,status:"met",evidence:"Scoring result"}]}]}} />);
+ expect(screen.getByRole("heading",{name:"这次作答需要再看一步"})).toBeInTheDocument();
+ expect(screen.queryByText("已达成",{exact:true})).not.toBeInTheDocument();
 });

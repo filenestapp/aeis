@@ -12,6 +12,15 @@
 .heading h2 { margin: 4px 0 6px; color: var(--ink); font: 700 1.3rem/1.3 "Noto Serif SC", "Songti SC", serif; }
 .heading p:last-child { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.55; }
 .heading > svg { color: var(--jade); }
+.studentProfiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; padding: 17px 23px 0; }
+.studentProfile { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--cream); }
+.studentAvatar { display: grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; color: #fff; background: var(--jade); font-weight: 850; }
+.studentProfile div { display: grid; gap: 3px; min-width: 0; }
+.studentProfile strong { overflow: hidden; color: var(--ink); font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
+.studentProfile span { color: var(--muted); font-size: .7rem; }
+.addStudent { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 62px; padding: 10px; border: 1px dashed #b9cfc1; border-radius: var(--radius-sm); color: var(--jade); background: var(--jade-soft); font-size: .78rem; font-weight: 800; }
+.addStudent:hover { border-color: var(--jade); color: var(--jade-deep); }
+.studentCount { margin: 12px 23px 20px; color: var(--muted); font-size: .7rem; }
 .memberList, .invitationList { display: grid; }
 .member, .invitation { display: flex; align-items: center; gap: 12px; padding: 14px 23px; border-bottom: 1px solid #ecebe3; }
 .member:last-child, .invitation:last-child { border-bottom: 0; }
@@ -22,7 +31,7 @@
 .scope { display: grid; gap: 3px; min-width: 180px; }
 .scope span { color: var(--muted); font-size: .68rem; }
 .scope strong { color: var(--ink); font-size: .76rem; font-weight: 700; }
-.iconButton { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 32px; height: 32px; border: 1px solid #d6d8cf; border-radius: 7px; color: var(--muted); background: transparent; cursor: pointer; }
+.iconButton { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 44px; height: 44px; border: 1px solid #d6d8cf; border-radius: 7px; color: var(--muted); background: transparent; cursor: pointer; }
 .iconButton:hover { color: var(--orange); border-color: var(--orange); }
 .iconButton:disabled { opacity: .6; cursor: wait; }
 .form { display: grid; grid-template-columns: 1.3fr .7fr; gap: 14px; padding: 21px 23px 24px; }
@@ -71,5 +80,5 @@
 .empty { margin: 0; padding: 18px 23px; color: var(--muted); font-size: .78rem; }
 .spinner { animation: family-spin .9s linear infinite; }
 @keyframes family-spin { to { transform: rotate(360deg); } }
-@media (max-width: 720px) { .page { padding: 28px 0 56px; } .familySwitcher { display: grid; align-items: stretch; } .familySwitcher select { min-width: 0; width: 100%; } .member, .invitation { align-items: flex-start; padding-inline: 17px; } .scope { min-width: 100px; } .form { grid-template-columns: 1fr; padding-inline: 17px; } .form fieldset { grid-column: auto; } .success { margin-inline: 17px; } .privacyActions, .jobHistory, .notificationNote { padding-inline: 17px; } .notificationGrid { padding-inline: 17px; } }
+@media (max-width: 720px) { .page { padding: 28px 0 56px; } .familySwitcher { display: grid; align-items: stretch; } .familySwitcher select { min-width: 0; width: 100%; } .studentProfiles { grid-template-columns: 1fr; padding-inline: 17px; } .studentCount { margin-inline: 17px; } .member, .invitation { align-items: flex-start; padding-inline: 17px; } .scope { min-width: 100px; } .form { grid-template-columns: 1fr; padding-inline: 17px; } .form fieldset { grid-column: auto; } .success { margin-inline: 17px; } .privacyActions, .jobHistory, .notificationNote { padding-inline: 17px; } .notificationGrid { padding-inline: 17px; } }
 @media (max-width: 480px) { .member { flex-wrap: wrap; } .memberMain { min-width: calc(100% - 50px); } .scope { width: calc(100% - 50px); margin-left: 46px; } .member .iconButton { margin-left: auto; margin-top: -36px; } .invitation { flex-wrap: wrap; } .invitation > div:first-child { min-width: calc(100% - 45px); } .status { margin-left: 45px; } }

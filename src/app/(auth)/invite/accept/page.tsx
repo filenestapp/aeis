@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AcceptFamilyInvitation } from "@/components/accept-family-invitation";
-import { familyContent as content } from "@/lib/family-content.zh-SG";
+import { getInvitationContent } from "@/lib/invitation-content";
+import { getRequestLocale } from "@/lib/request-locale";
 
-export const metadata: Metadata = {
-  title: "接受家庭邀请",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const content = getInvitationContent(locale);
+  return { title: content.acceptTitle, robots: { index: false, follow: false } };
+}
 
-export default function AcceptInvitationPage() {
+export default async function AcceptInvitationPage() {
+  const locale = await getRequestLocale();
+  const content = getInvitationContent(locale);
   return <Suspense fallback={<main><p>{content.accepting}</p></main>}><AcceptFamilyInvitation /></Suspense>;
 }

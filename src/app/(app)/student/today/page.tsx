@@ -5,12 +5,17 @@ import { resolveStudentGrowth } from "@/lib/growth-data";
 import { resolveLearningHome } from "@/lib/learning-data";
 import { resolveStudentGoals, resolveStudentPlan } from "@/lib/planning-data";
 import { StudentToday } from "@/components/student-today";
-import { studentTodayContent as content } from "@/lib/student-today-content.zh-SG";
+import { getStudentTodayContent } from "@/lib/student-today-content";
+import { getRequestLocale } from "@/lib/request-locale";
 import styles from "./today.module.css";
 
-export const metadata: Metadata = { title: content.title };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return { title: getStudentTodayContent(locale).title };
+}
 
 export default async function StudentTodayPage() {
+  const content = getStudentTodayContent(await getRequestLocale());
   const context = await resolveCurrentContext();
   if (context.state !== "authenticated") return null;
   const students = await resolveStudentList();
@@ -33,5 +38,5 @@ export default async function StudentTodayPage() {
   const allUnavailable = !growthData && !learningData && goals.state === "unavailable" && plan.state === "unavailable";
   if (allUnavailable) return <section className={styles.empty}><p className="eyebrow">{content.eyebrow}</p><h1>{content.unavailableTitle}</h1><p>{content.unavailableBody}</p></section>;
 
-  return <StudentToday studentName={currentStudent.displayName} growth={growthData} learning={learningData} goal={goalData} hasPlan={Boolean(planData?.current)} />;
+  return <StudentToday studentId={currentStudent.id} studentName={currentStudent.displayName} growth={growthData} learning={learningData} goal={goalData} hasPlan={Boolean(planData?.current)} />;
 }

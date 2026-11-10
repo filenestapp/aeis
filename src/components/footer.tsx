@@ -1,9 +1,16 @@
+"use client";
+
 import Link from "next/link";
+import { useLocale } from "@/components/locale-provider";
+import { getFooterContent } from "@/lib/footer-content";
+import { localizedPath } from "@/lib/locale";
 
 export function Footer() {
+  const locale = useLocale();
+  const content = getFooterContent(locale);
   return <footer className="site-footer"><div className="container footer-grid">
-    <div><h2 className="serif">狮城升学指南</h2><p>为新加坡本地与国际家庭提供学校和升学规划数据。</p></div>
-    <div><h3>教育阶段</h3><div className="footer-links"><Link href="/guides/p1-registration">P1 Registration</Link><Link href="/guides/aeis">AEIS</Link><Link href="/guides/dsa">DSA</Link><Link href="/schools?level=university">大学 IGP</Link></div></div>
-    <div><h3>更多内容</h3><div className="footer-links"><Link href="/knowledge">升学知识库</Link><Link href="/news">教育资讯</Link><Link href="/calendar">学年日历</Link><Link href="/methodology">指标说明</Link><Link href="/sitemap.xml">Sitemap</Link></div></div>
-  </div><div className="footer-bottom"><div className="container">数据仅用于教育规划，不构成录取保证。请以 MOE 与学校当年公布为准。</div></div></footer>;
+    <div><h2 className="serif">{content.brand}</h2><p>{content.description}</p></div>
+    <div><h3>{content.stages}</h3><div className="footer-links"><Link href={localizedPath(locale, "/guides/p1-registration")}>{content.p1}</Link><Link href={localizedPath(locale, "/guides/psle-cutoff")}>{content.psle}</Link><Link href={localizedPath(locale, "/guides/aeis")}>AEIS</Link><Link href={localizedPath(locale, "/guides/dsa")}>DSA</Link><Link href={localizedPath(locale, "/schools?level=university")}>{content.university}</Link></div></div>
+    <div><h3>{content.more}</h3><div className="footer-links"><Link href={localizedPath(locale, "/knowledge")}>{content.knowledge}</Link><Link href={localizedPath(locale, "/news")}>{content.news}</Link><Link href={localizedPath(locale, "/calendar")}>{content.calendar}</Link><Link href={localizedPath(locale, "/methodology")}>{content.methodology}</Link><Link href="/sitemap.xml">Sitemap</Link></div></div>
+  </div><div className="footer-bottom"><div className="container">{content.disclaimer}</div></div></footer>;
 }

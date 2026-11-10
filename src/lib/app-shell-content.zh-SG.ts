@@ -19,6 +19,7 @@ export const appShellContent = {
   draftStudent: "建档中",
   completedStudent: "档案已建立",
   switchStudent: "切换当前学生",
+  addStudent: "添加学生档案",
   switchingStudent: "正在切换…",
   saveAndExit: "保存并退出",
   notifications: "通知",

@@ -52,4 +52,15 @@ describe("AppShell", () => {
     expect(replace).toHaveBeenCalledWith("/login");
     expect(refresh).toHaveBeenCalled();
   });
+
+  it("exposes an add-profile action while keeping the active student switcher scoped", async () => {
+    const user = userEvent.setup();
+    render(<AppShell context={context} students={[
+      { id: "student-1", displayName: "Child One", currentStage: "p6", onboardingStatus: "completed" },
+      { id: "student-2", displayName: "Child Two", currentStage: "p5", onboardingStatus: "in_progress" },
+    ]} currentStudentId="student-1"><div>Private content</div></AppShell>);
+    await user.click(screen.getByLabelText("切换当前学生"));
+    expect(screen.getByRole("button", { name: /Child Two/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "添加学生档案" })).toHaveAttribute("href", "/zh-SG/onboarding/students/new");
+  });
 });

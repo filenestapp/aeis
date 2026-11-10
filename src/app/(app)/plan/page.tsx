@@ -2,17 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, Circle, Info, ShieldCheck, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { resolveCurrentContext } from "@/lib/auth-session";
-import { planHomeContent as content } from "@/lib/plan-home-content.zh-SG";
+import { getPlanHomeContent } from "@/lib/plan-home-content";
+import { getPlanningContent } from "@/lib/planning-content";
+import { localizedPath } from "@/lib/locale";
+import { getRequestLocale } from "@/lib/request-locale";
 import { resolveStudentList } from "@/lib/student-data";
 import { resolveStudentGoals, resolveStudentPlan } from "@/lib/planning-data";
-import { resolveStudentGrowth } from "@/lib/growth-data";
 import { PersistedPlanning } from "@/components/persisted-planning";
-import { BottleneckPanel } from "@/components/bottleneck-panel";
 import styles from "./plan.module.css";
+import { resolveLearningHome } from "@/lib/learning-data";
+import { LearningStudyPlan } from "@/components/learning-study-plan";
 
-export const metadata: Metadata = { title: "我的规划" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return { title: getPlanHomeContent(locale).title };
+}
 
 export default async function PlanHomePage() {
+  const locale = await getRequestLocale();
+  const content = getPlanHomeContent(locale);
+  const planningContent = getPlanningContent(locale);
   const resolution = await resolveCurrentContext();
   if (resolution.state !== "authenticated") return null;
   const { family } = resolution.context;
@@ -22,9 +31,9 @@ export default async function PlanHomePage() {
   const currentStudent = studentList?.students.find((student) => student.id === studentList.currentStudentId) ?? studentList?.students[0];
   const profileComplete = currentStudent?.onboardingStatus === "completed";
   const profileStarted = Boolean(currentStudent);
-  const [goalResolution, planResolution, growthResolution] = currentStudent && profileComplete
-    ? await Promise.all([resolveStudentGoals(currentStudent.id), resolveStudentPlan(currentStudent.id), resolveStudentGrowth(currentStudent.id)])
-    : [{ state: "unavailable" as const }, { state: "unavailable" as const }, { state: "unavailable" as const }];
+  const [goalResolution, planResolution] = currentStudent && profileComplete
+    ? await Promise.all([resolveStudentGoals(currentStudent.id), resolveStudentPlan(currentStudent.id)])
+    : [{ state: "unavailable" as const }, { state: "unavailable" as const }];
   const goals = goalResolution.state === "ready" ? goalResolution.data : [];
   const persistedPlan = planResolution.state === "ready" ? planResolution.data : null;
   const hasGoal = goals.some((goal) => goal.state !== "archived");
@@ -39,6 +48,16 @@ export default async function PlanHomePage() {
   const readinessBody = profileComplete ? content.readyBody : profileStarted ? content.draftBody : content.readinessBody;
   const profileAction = profileStarted ? content.continueProfile : content.createProfile;
 
+  if (profileComplete && currentStudent) {
+    const learning = await resolveLearningHome(currentStudent.id);
+    return <div className={styles.focusPage}>
+      {learning.state === "ready" && learning.data.studyPlan && <LearningStudyPlan studentId={currentStudent.id} plan={learning.data.studyPlan} />}
+      {goalResolution.state === "ready" && planResolution.state === "ready"
+        ? <PersistedPlanning key={currentStudent.id} student={currentStudent} initialGoals={goals} initialPlan={persistedPlan} />
+        : <section className={styles.readinessCard} role="alert"><p>{planningContent.loadError}</p><a href={localizedPath(locale, "/plan")}>{planningContent.refreshPage}</a></section>}
+    </div>;
+  }
+
   return <div className={styles.page}>
     <header className={styles.hero}>
       <p className="eyebrow">{content.eyebrow}</p>
@@ -49,16 +68,14 @@ export default async function PlanHomePage() {
       <article><UsersThree size={25} weight="duotone" /><div><span>{content.familyLabel}</span><strong>{familyName}</strong><small>{family.memberCount} {content.memberLabel}</small></div></article>
       <article><ShieldCheck size={25} weight="duotone" /><div><span>{currentStudent ? content.studentLabel : content.roleLabel}</span><strong>{currentStudent?.displayName ?? content.ownerRole}</strong><small>{currentStudent ? profileComplete ? content.profileReady : content.profileInProgress : content.ownerRole}</small></div></article>
     </section>
-    <div className={styles.mainGrid}>
+    {!profileComplete && <div className={styles.mainGrid}>
       <section className={styles.readinessCard}>
-        <div className={styles.cardHeading}><div><p className="eyebrow">01 · ONBOARDING</p><h2>{content.readinessTitle}</h2><p>{studentResolution.state === "unavailable" ? content.studentUnavailable : readinessBody}</p></div><span className={styles.progress}>{completedSteps} / 5</span></div>
+        <div className={styles.cardHeading}><div><h2>{content.readinessTitle}</h2><p>{studentResolution.state === "unavailable" ? content.studentUnavailable : readinessBody}</p></div><span className={styles.progress}>{completedSteps} / 5</span></div>
         <ol>{steps.map((step) => <li key={step.label} className={step.complete ? styles.done : ""}>{step.complete ? <CheckCircle size={22} weight="fill" /> : <Circle size={22} />}<span>{step.label}</span><small>{step.complete ? content.completed : content.pending}</small></li>)}</ol>
         <p className={styles.nextModule}><Info size={18} />{content.nextModule}</p>
-        <div className={styles.actions}>{!profileComplete && studentResolution.state === "ready" && <Link className={styles.primaryAction} href="/onboarding/students/new">{profileAction}<ArrowRight size={18} /></Link>}<Link className={profileComplete ? styles.primaryAction : styles.secondaryAction} href="/pathways">{content.explorePathways}</Link><Link className={styles.secondaryAction} href="/schools">{content.exploreSchools}</Link></div>
+        <div className={styles.actions}>{!profileComplete && studentResolution.state === "ready" && <Link className={styles.primaryAction} href={localizedPath(locale, "/onboarding/students/new")}>{profileAction}<ArrowRight size={18} /></Link>}<Link className={profileComplete ? styles.primaryAction : styles.secondaryAction} href={localizedPath(locale, "/pathways")}>{content.explorePathways}</Link><Link className={styles.secondaryAction} href={localizedPath(locale, "/schools")}>{content.exploreSchools}</Link></div>
       </section>
       <aside className={styles.explanation}><Info size={27} weight="duotone" /><h2>{content.privacyTitle}</h2><p>{content.privacyBody}</p></aside>
-    </div>
-    {currentStudent && profileComplete && goalResolution.state === "ready" && planResolution.state === "ready" && <PersistedPlanning studentId={currentStudent.id} initialGoals={goals} initialPlan={persistedPlan} />}
-    {currentStudent && profileComplete && growthResolution.state === "ready" && <BottleneckPanel studentId={currentStudent.id} initialGrowth={growthResolution.data} />}
+    </div>}
   </div>;
 }

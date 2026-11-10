@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Check, CircleNotch, ArrowClockwise, WarningCircle } from "@phosphor-icons/react";
 import type { GrowthTask, StudentGrowth } from "@/lib/growth-contract";
+import { createIdempotencyKey } from "@/lib/idempotency-key";
 import { growthContent as content } from "@/lib/growth-content.zh-SG";
 import styles from "./bottleneck-panel.module.css";
 
 function idempotencyKey(prefix: string) {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${prefix}-${Date.now()}`;
+  return createIdempotencyKey(prefix);
 }
 
 function taskLabel(task: GrowthTask) {

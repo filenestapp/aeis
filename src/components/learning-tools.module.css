@@ -1,0 +1,17 @@
+.panel { padding: 1.5rem; margin-block: 1rem; background: var(--surface, #fffdf8); border: 1px solid #dce2d9; border-radius: 1rem; color: #243e35; }
+.panel h2 { margin: 0 0 .7rem; font-size: 1.3rem; }
+.panel p { line-height: 1.6; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-block: 1rem; }
+.panel button, .panel select { padding: .7rem 1rem; border: 1px solid #80988b; border-radius: .5rem; background: white; color: #204d3c; font: inherit; }
+.panel button { cursor: pointer; }
+.panel button:disabled { opacity: .55; cursor: default; }
+.panel button:focus-visible, .panel input:focus-visible { outline: 3px solid #bb652f; outline-offset: 3px; }
+.file { display: block; max-width: 100%; margin-top: .5rem; }
+.list { padding: 0; list-style: none; display: grid; gap: 1rem; }
+.item { padding-block: 1rem; border-top: 1px solid #dce2d9; }
+.item strong { display: block; }
+.item p { white-space: pre-wrap; }
+.note { font-size: .88rem; color: #55665e; }
+.error { color: #942f22; }
+.actions > label { min-width: 0; max-width: 100%; flex: 1 1 240px; }
+.file { width: 100%; min-width: 0; }

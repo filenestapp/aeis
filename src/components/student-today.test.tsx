@@ -32,7 +32,7 @@ describe("StudentToday", () => {
     expect(screen.getByRole("heading", { name: "复习：Fraction of a quantity" })).toBeInTheDocument();
     expect(screen.getByText("为什么是这一步？")).toBeInTheDocument();
     expect(screen.getAllByText("2").length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /进入学习中心/ })).toHaveAttribute("href", "/learn");
+    expect(screen.getByRole("link", { name: /进入学习中心/ })).toHaveAttribute("href", "/zh-SG/learn");
     expect(screen.getAllByRole("link", { name: /查看突破计划/ }).length).toBeGreaterThan(0);
   });
 

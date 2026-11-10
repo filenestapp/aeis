@@ -13,7 +13,7 @@ export const studentOnboardingContent = {
   versionConflict: "The profile changed in another page. Reload before continuing.",
   incompleteError: "Complete the four required information groups before confirming the profile.",
   limitTitle: "Student profile limit reached",
-  limitBody: "The current version supports up to two student profiles per family. Return to your plan to switch an existing student.",
+  limitBody: "The current version supports up to six student profiles per family. Return to your plan to switch an existing student.",
   returnToPlan: "Return to my plan",
   basic: {
     title: "Who are we planning for?",
@@ -45,6 +45,14 @@ export const studentOnboardingContent = {
       { value: "other", label: "Other status" },
       { value: "unknown", label: "Not sure yet" },
     ],
+    genderLabel: "Student gender",
+    genderPlaceholder: "Select a gender",
+    genderOptions: [
+      { value: "male", label: "Boy" },
+      { value: "female", label: "Girl" },
+      { value: "other", label: "Other / needs verification" },
+      { value: "unknown", label: "Not sure yet" },
+    ],
     postalLabel: "Postal code",
     postalPlaceholder: "For example, 560123; leave blank if unknown",
     schoolLabel: "Current school",
@@ -58,6 +66,9 @@ export const studentOnboardingContent = {
   goal: {
     title: "How should planning be balanced for now?",
     description: "This is a planning preference, not an admission promise. It can change after target schools are added.",
+    targetSchoolLabel: "Target school (optional)",
+    targetSchoolPlaceholder: "Enter a school name and choose a match",
+    targetSchoolHelp: "The selected school is saved to the profile for later distance, admission, and pathway checks.",
     options: [
       { value: "safer", title: "Safer", detail: "Prioritize lower eligibility and selection risk" },
       { value: "balanced", title: "Balanced", detail: "Keep challenge, match, and safer options" },
@@ -71,7 +82,9 @@ export const studentOnboardingContent = {
     name: "Student display name",
     stage: "Learning stage",
     citizenship: "Identity",
+    gender: "Student gender",
     location: "Location / school",
+    targetSchool: "Target school",
     score: "Estimated PSLE score",
     priority: "Planning preference",
     unknown: "Unknown",

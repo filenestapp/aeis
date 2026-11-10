@@ -4,7 +4,8 @@
 .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); }
 .brand img { border-radius: 50%; }
 .brand strong { font: 700 1.42rem/1 "Noto Serif SC", "Songti SC", serif; }
-.headerInner > span { color: var(--muted); font-size: .82rem; }
+.languageSwitch { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted); }
+.languageSwitch:hover { color: var(--jade); background: var(--jade-soft); }
 .layout { width: min(calc(100% - 48px), 1240px); margin: 0 auto; min-height: calc(100svh - 77px); display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(390px, .82fr); align-items: center; gap: clamp(48px, 7vw, 96px); padding: 54px 0; }
 .story { min-width: 0; }
 .storyCopy { max-width: 650px; }
@@ -38,8 +39,18 @@
 .divider { display: flex; align-items: center; gap: 10px; margin: 22px 0 16px; color: var(--muted); font-size: .78rem; }
 .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
 .googleButton { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid #d9d6cd; border-radius: 10px; background: white; color: var(--ink); font-weight: 700; }
-.googleButton:disabled { opacity: .6; cursor: not-allowed; }
+.googleButton:hover { border-color: var(--jade); background: var(--jade-soft); }
 .providerNote { margin: 8px 0 0; color: var(--muted); font-size: .72rem; text-align: center; }
+.registerPrompt { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 18px 0 0; color: var(--muted); font-size: .8rem; }
+.registerPrompt a { display: inline-flex; align-items: center; gap: 4px; color: var(--jade); font-weight: 800; }
+.registerPrompt a:hover { color: var(--orange); }
+.registerSteps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 25px 0 20px; }
+.registerSteps span { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; border-radius: 8px; color: var(--muted); background: #f5f2ea; font-size: .75rem; font-weight: 700; }
+.registerSteps .activeStep { color: var(--jade); background: var(--jade-soft); }
+.registerSteps .doneStep { color: var(--jade); background: #f3f8f3; }
+.codeNotice { display: grid; gap: 3px; padding: 12px 14px; border-radius: 10px; background: var(--jade-soft); color: #426158; font-size: .76rem; line-height: 1.45; }
+.codeNotice strong { color: var(--ink); overflow-wrap: anywhere; }
+.codeNotice small { color: var(--orange); font-weight: 800; }
 .inviteNote { display: flex; gap: 12px; margin-top: 22px; padding: 14px; border-radius: 12px; background: var(--jade-soft); color: var(--jade); }
 .inviteNote svg { flex: 0 0 auto; }
 .inviteNote strong { font-size: .84rem; }

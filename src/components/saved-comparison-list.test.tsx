@@ -12,7 +12,7 @@ describe("SavedComparisonList", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<SavedComparisonList />);
     await waitFor(() => expect(screen.getByText("中学候选")).toBeInTheDocument());
-    expect(screen.getByRole("link", { name: /打开比较/ })).toHaveAttribute("href", "/compare?school=school-one&school=school-two");
+    expect(screen.getByRole("link", { name: /打开比较/ })).toHaveAttribute("href", "/zh-SG/compare?school=school-one&school=school-two");
     await user.click(screen.getByRole("button", { name: "删除 中学候选" }));
     await waitFor(() => expect(screen.getByText("还没有保存过学校比较。")).toBeInTheDocument());
     expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/comparisons/comparison-1", { method: "DELETE" });

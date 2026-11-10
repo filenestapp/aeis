@@ -1,0 +1,8 @@
+.autocomplete { position: relative; width: 100%; }
+.autocomplete input { box-sizing: border-box; }
+.suggestionList { position: absolute; z-index: 30; top: calc(100% + 5px); right: 0; left: 0; max-height: 260px; overflow-y: auto; margin: 0; padding: 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); box-shadow: 0 12px 28px rgba(23, 62, 50, .15); list-style: none; }
+.suggestionList li { margin: 0; padding: 0; }
+.suggestionButton { width: 100%; display: grid; gap: 3px; padding: 10px 11px; border: 0; border-radius: 6px; color: var(--text); background: transparent; text-align: left; cursor: pointer; }
+.suggestionButton:hover, .suggestionButton:focus-visible, .suggestionButton[aria-selected="true"] { outline: none; background: var(--jade-soft); }
+.suggestionButton strong { color: var(--ink); font-size: .86rem; font-weight: 700; }
+.suggestionButton span { color: var(--muted); font-size: .74rem; }

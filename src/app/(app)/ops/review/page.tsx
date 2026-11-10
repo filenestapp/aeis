@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import { GradingReviewQueue } from "@/components/grading-review-queue";
 import { GradingAppealQueue } from "@/components/grading-appeal-queue";
-import { gradingContent as content } from "@/lib/grading-content.zh-SG";
+import { getGradingContent } from "@/lib/grading-content";
 import { resolveCurrentContext } from "@/lib/auth-session";
 import { resolveGradingAppeals, resolveGradingReviews } from "@/lib/grading-data";
+import { getRequestLocale } from "@/lib/request-locale";
 import styles from "../../learn/learn.module.css";
 
-export const metadata: Metadata = { title: "开放题复核" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return { title: getGradingContent(locale).title };
+}
 
 export default async function GradingReviewPage() {
+  const locale = await getRequestLocale();
+  const content = getGradingContent(locale);
   const context = await resolveCurrentContext();
   if (context.state !== "authenticated") return null;
   if (context.context.family.role !== "family_owner" && context.context.family.role !== "guardian") {

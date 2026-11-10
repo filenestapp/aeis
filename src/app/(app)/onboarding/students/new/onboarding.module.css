@@ -20,7 +20,9 @@
 .field input, .field select { width: 100%; min-height: 48px; padding: 0 13px; border: 1px solid #d5d4ce; border-radius: 8px; color: var(--text); background: white; }
 .field input:focus, .field select:focus { border-color: var(--jade); outline: 3px solid rgba(8, 99, 78, .12); }
 .field small { color: var(--muted); font-size: .74rem; line-height: 1.45; }
-.fieldGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px; }
+.fieldGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px 18px; }
+.fieldHint { margin: 8px 0 0; color: var(--muted); font-size: .74rem; line-height: 1.45; }
+.targetSchool { margin: 0 0 20px; }
 .consent { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; margin-top: 22px; padding: 15px; border: 1px solid var(--line); border-radius: 8px; line-height: 1.55; }
 .consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--jade); }
 .privacy, .unknownNote { display: flex; align-items: flex-start; gap: 9px; margin: 20px 0 0; padding: 13px 15px; border-radius: 8px; background: var(--jade-soft); color: var(--jade); font-size: .84rem; line-height: 1.55; }
