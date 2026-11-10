@@ -1,0 +1,17 @@
+import type { KnowledgeContent } from "./knowledge-content";
+
+export const knowledgeContent = {
+  metadata: { title: "Education knowledge library", description: "Singapore education-planning knowledge by stage: P1, international families and AEIS, secondary-school DSA, Polytechnic, JC, and university." },
+  hero: { eyebrow: "PLANNING LIBRARY", title: "Not a feed. Your education route map.", description: "Start with your child's current stage. Identify the decision you need to make, then read the most relevant explanation and data." },
+  journeyLabel: "Choose an education stage",
+  tracks: [
+    { id: "p1", stage: "Primary start", title: "P1 admission planning", description: "Confirm family status, registration phase, and home arrangements before comparing schools and historical application records.", nextStep: "Build a school shortlist that fits the family", dataHref: "/schools?level=primary", dataLabel: "View primary school records", guideHref: "/guides/p1-registration", guideLabel: "Read the P1 guide", matchPattern: "primary 1|\\bp1\\b|kindergarten" },
+    { id: "international", stage: "International families", title: "AEIS and entry arrangements", description: "Plan around exam eligibility, age, timeline, and school placement before and after arrival in Singapore.", nextStep: "Confirm the applicable exam window and alternative paths", dataHref: "/schools?level=primary", dataLabel: "Browse school records", guideHref: "/guides/aeis", guideLabel: "Read the AEIS guide", matchPattern: "aeis|s-aeis|international student" },
+    { id: "secondary", stage: "Secondary school", title: "S1, DSA, and sustained interests", description: "Place PSLE, DSA areas, CCA development, and school fit in one decision framework.", nextStep: "Prepare both DSA and regular admission options", dataHref: "/schools?level=secondary", dataLabel: "Compare secondary schools", guideHref: "/guides/dsa", guideLabel: "Read the DSA guide", matchPattern: "secondary|\\bdsa\\b|posting|psle" },
+    { id: "post-secondary", stage: "Post-secondary", title: "JC, Polytechnic, ITE, and university", description: "Plan course interests, entry requirements, cost, and the next education stage together.", nextStep: "Choose a pathway first, then compare programmes and schools", dataHref: "/schools?level=polytechnic", dataLabel: "View pathway records", guideHref: "/methodology", guideLabel: "Understand admission indicators", matchPattern: "post-secondary|junior college|polytechnic|university|\\bite\\b|tertiary" },
+    { id: "returning", stage: "Returning to Singapore", title: "Transfers and returning families", description: "Organise placement applications, transition, and adjustment for families returning to Singapore schools.", nextStep: "Confirm the placement process for the current year level", dataHref: "/schools", dataLabel: "Explore school options", guideHref: "/guides/p1-registration", guideLabel: "Read admission guidance", matchPattern: "returning singaporean|overseas|leave of absence|immersion" },
+  ],
+  reading: { eyebrow: "START HERE", pending: "Relevant material is being organised." },
+  stagePrefix: (number: number, stage: string) => `Stage ${number} · ${stage}`,
+  note: { title: "How to use this page", description: "Start from one stage at a time: understand rules and the timeline first, then return to school records to compare choices. Do not use indicators from different stages as if they meant the same thing.", syllabus: "Read the primary syllabus topic →", methodology: "See how to read the indicators →" },
+} satisfies KnowledgeContent;

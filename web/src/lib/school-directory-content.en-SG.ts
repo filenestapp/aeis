@@ -1,0 +1,37 @@
+import type { SchoolDirectoryContent } from "./school-directory-content";
+
+export const schoolDirectoryContent = {
+  metadata: {
+    title: "Find schools | Singapore public school directory",
+    description: "Browse Singapore primary schools, secondary schools, JCs, Polytechnics, and universities. Compare location, curriculum, historical admission references, and pathways without signing in.",
+  },
+  breadcrumb: { home: "Home", schools: "Find schools" },
+  hero: { title: "Find schools for your child's next step", description: "Start with stage, distance, and school characteristics. Explore public school records before deciding whether to create a family education plan.", compare: "Compare two or three schools" },
+  map: { summary: "View current results on a map", coordinates: (count: number) => `${count} school${count === 1 ? "" : "s"} with coordinates` },
+  levels: { primary: "Primary school", secondary: "Secondary school", jc: "Junior college", polytechnic: "Polytechnic", university: "University", mixed: "Multiple levels" },
+  filters: [{ value: "", label: "All stages" }, { value: "primary", label: "Primary school" }, { value: "secondary", label: "Secondary school" }, { value: "jc", label: "Junior college" }, { value: "polytechnic", label: "Polytechnic" }, { value: "university", label: "University" }],
+  search: { eyebrow: "PUBLIC SCHOOL FINDER", title: "Start with what matters to your family", description: "Browse public school details, historical references, and pathway information. Create a family profile only when you want to save choices or analyse them for your child.", label: "Search by school, area, or keyword", placeholder: "For example: Ai Tong, Bishan, girls' school", submit: "Search", stageLabel: "Education stage" },
+  results: {
+    eyebrow: "PUBLIC SCHOOL DIRECTORY",
+    allSchools: "All schools",
+    schoolsForLevel: (level: string) => `${level} schools`,
+    range: (from: number, to: number, total: number) => `${from}–${to} of ${total}`,
+    noMatches: "No matching schools",
+    queryMatch: (query: string) => `Name includes “${query}”`,
+    noSignIn: "No sign-in required",
+    publicRecord: "Public record",
+    reference: (value: number) => `Reference ${value}`,
+    referenceUnavailable: "Reference range not available yet",
+    pending: "To be confirmed",
+    facts: { historicalReference: "Historical reference", location: "School location", pathway: "Programme and pathway", details: "View details", integratedProgramme: "Integrated Programme", sap: "SAP / bilingual" },
+    viewDetails: "View full record",
+    addToCompare: "Add to compare",
+    addedToCompare: "Added to compare",
+    comparisonFull: "Three schools selected",
+    empty: { title: "No schools match yet", description: "Keep one condition or change the education stage. The directory will not silently widen your filters.", allSchools: "View all schools", clearSearch: "Clear name search" },
+    pagination: { label: "School directory pages", page: (page: number, total: number) => `Page ${page} of ${total}`, previous: "← Previous", next: "Next →" },
+  },
+  guide: { eyebrow: "FROM PUBLIC INFORMATION TO A FAMILY DECISION", title: "Compare two or three schools before choosing a next step", description: "Public records clarify the differences. A family profile connects stage, goals, and learning bottlenecks into an actionable plan.", benefits: ["Save comparisons and shortlist schools", "Interpret fit for your child", "Receive admission and education reminders"], create: "Create a family profile", note: "Public search is unaffected and no card is required." },
+  method: { eyebrow: "HOW TO READ THE DATA", title: "Do not decide on one number alone", description: "Distance, curriculum, school culture, and a child's sustained commitment should be read alongside historical references.", link: "Understand comparison criteria" },
+  compareBar: { selected: (count: number) => `${count} school${count === 1 ? "" : "s"} selected`, notice: "Select up to three schools; public comparison does not require sign-in.", clear: "Clear", view: "View comparison" },
+} satisfies SchoolDirectoryContent;

@@ -1,0 +1,26 @@
+.execution { border-top: 1px solid var(--line); margin: 26px 0; padding-top: 24px; color: var(--ink); }
+.execution header { display: flex; align-items: start; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+.execution h3 { font-size: 1.15rem; margin: 0 0 8px; }
+.execution p { font-size: .84rem; color: #52665b; line-height: 1.7; margin: 6px 0; }
+.execution button,.execution a { display: inline-flex; align-items: center; gap: 7px; color: var(--jade); font: inherit; font-size: .82rem; font-weight: 600; }
+.execution button { min-height: 44px; padding: 9px 12px; border: 1px solid #baccc0; border-radius: 8px; background: #fffefa; cursor: pointer; }
+.execution button:disabled { opacity: .5; cursor: default; }
+.execution :is(button,a):focus-visible { outline: 2px solid var(--jade); outline-offset: 3px; }
+.columns { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 26px; }
+.tasks { list-style: none; padding: 0; margin: 12px 0; }
+.tasks li { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 12px; padding: 18px 0; border-top: 1px solid var(--line); align-items: start; }
+.tasks strong { font-size: .9rem; }
+.tasks svg { color: var(--jade); margin-top: 2px; }
+.tasks small,.done { font-size: .75rem; color: #52665b; }
+.done { padding: 10px; }
+.execution .note { font-size: .77rem; }
+.columns aside { background: #f0f5ef; border-radius: 12px; padding: 20px; align-self: start; }
+.columns aside h4 { margin: 0 0 15px; }
+.columns aside dl { display: flex; gap: 28px; margin: 0 0 20px; }
+.columns aside dt { font-size: .75rem; color: #52665b; }
+.columns aside dd { margin: 4px 0 0; font-size: 1.4rem; }
+.columns aside a { display: flex; margin: 16px 0; }
+.error { display: flex; gap: 10px; padding: 14px; border: 1px solid #e8c0b0; border-radius: 8px; color: #8c3b25; background: #fff2eb; font-size: .84rem; align-items: center; }
+.error span { flex: 1; }
+@media(max-width:1100px){.columns{grid-template-columns:1fr;}}
+@media(max-width:600px){.execution header{flex-wrap:wrap;}.tasks li{grid-template-columns:24px minmax(0,1fr);}.tasks li>button,.tasks li>.done{grid-column:2;justify-self:start;}.error{flex-wrap:wrap;}}

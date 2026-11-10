@@ -1,0 +1,34 @@
+.card { margin-top: 18px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); overflow: hidden; }
+.heading { padding: 19px 28px; border-bottom: 1px solid var(--line); }
+.heading h2 { margin: 5px 0 0; color: var(--ink); font: 700 1.15rem/1.35 "Noto Serif SC", "Songti SC", serif; }
+.body { padding: 19px 28px 24px; }
+.list { display: grid; gap: 12px; }
+.item { padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+.top strong { color: var(--jade); font-size: .85rem; }
+.status { display: inline-flex; padding: 3px 8px; border-radius: 999px; font-size: .68rem; font-weight: 800; }
+.status_submitted { color: #805c16; background: #fff4d9; }
+.status_in_review { color: #135c7c; background: #e8f6fb; }
+.status_accepted { color: #17633c; background: #e7f5eb; }
+.status_rejected { color: #923418; background: #fff0ea; }
+.item dl { display: grid; gap: 8px; margin: 0 0 13px; }
+.item dl div { display: grid; grid-template-columns: 95px 1fr; gap: 10px; }
+.item dt { color: var(--muted); font-size: .7rem; font-weight: 750; }
+.item dd { margin: 0; color: var(--text); font-size: .8rem; line-height: 1.55; }
+.primary, .approve, .reject { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 6px; padding: 0 11px; border-radius: 7px; font-size: .73rem; font-weight: 750; cursor: pointer; }
+.primary, .approve { border: 0; color: #fff; background: var(--orange); }
+.reject { border: 1px solid #c94f2e; color: #a63d22; background: #fff; }
+.primary:disabled, .approve:disabled, .reject:disabled { opacity: .6; cursor: wait; }
+.form { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.form label { display: grid; gap: 5px; color: var(--muted); font-size: .71rem; font-weight: 750; }
+.form input, .form textarea { width: 100%; padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: #fff; font: inherit; }
+.form input { max-width: 150px; }
+.form textarea { min-height: 62px; resize: vertical; }
+.actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.empty { padding: 16px 0; color: var(--muted); font-size: .78rem; }
+.empty strong { display: block; color: var(--ink); font-size: .86rem; }
+.empty p { margin: 4px 0 0; }
+.error { margin-bottom: 12px; padding: 9px 11px; border-left: 3px solid var(--orange); color: #923418; background: #fff2ed; font-size: .76rem; }
+.spinner { animation: appeal-spin 1s linear infinite; }
+@keyframes appeal-spin { to { transform: rotate(360deg); } }
+@media (max-width: 720px) { .heading, .body { padding-inline: 18px; } .item dl div { grid-template-columns: 1fr; gap: 3px; } }

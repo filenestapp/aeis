@@ -1,0 +1,6 @@
+.page { width: min(100%, 1440px); margin: 0 auto; }
+.gate { max-width: 560px; margin: 70px auto; padding: 32px; border: 1px solid var(--line); border-radius: 10px; text-align: center; background: rgba(255,255,255,.72); }
+.gate > span { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 15px; border-radius: 50%; color: var(--jade); background: var(--jade-soft); }
+.gate h1 { margin: 12px 0 7px; color: var(--ink); font: 700 1.65rem/1.25 "Noto Serif SC", "Songti SC", serif; }
+.gate p:not(.eyebrow) { margin: 0 auto 18px; color: var(--muted); font-size: .84rem; line-height: 1.6; }
+.gate a { display: inline-flex; align-items: center; gap: 6px; color: var(--jade); font-size: .84rem; font-weight: 700; }
