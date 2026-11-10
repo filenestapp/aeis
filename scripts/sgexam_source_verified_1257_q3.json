@@ -1,0 +1,16 @@
+{
+  "paper_id": 1257,
+  "source_sha256": "5a59c682892f7c1334d5f58770be232b2ee6111917f9b8ff19a354ad496deac5",
+  "question_id": "paper_1_booklet_a-q3",
+  "database_item_id": "1badd173-5617-44cc-9f85-159c9729cba1",
+  "type": "single_choice",
+  "stem": "What is the missing number in the box?\n9/12 = 3/□",
+  "formula_latex": "\\frac{9}{12}=\\frac{3}{\\square}",
+  "options": [{"key":"1","text":"9"},{"key":"2","text":"6"},{"key":"3","text":"3"},{"key":"4","text":"4"}],
+  "answer": {"value":"4","option":"4","option_text":"4"},
+  "question_page": 2,
+  "answer_page": 33,
+  "review_provenance": "source_verified_assistant",
+  "review_evidence": "Assistant visually compared the original question and printed Booklet A answer table. This is a curated correction, not an automatic parser rule.",
+  "expected_automatic_behavior": "Four numeric choices; mathematical content remains reviewable with source pixels until verified."
+}

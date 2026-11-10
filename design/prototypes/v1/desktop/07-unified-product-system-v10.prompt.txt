@@ -1,0 +1,12 @@
+Use case: ui-mockup
+Asset type: unified product UI design board for a Singapore education planning web app
+Primary request: create a coherent high-fidelity desktop UI prototype showing two related surfaces in one visual system: a public homepage for school discovery and a private family planning workspace. Both surfaces share the same warm ivory canvas, deep forest-green text, burnt-orange action color, muted sage states, 16px card corners, soft ambient shadows, and the same navigation rhythm. The public side has a compact top header, Singapore landmark illustration, a decision question/search bar, four pathway actions, and a school preview. The private side has a quiet left navigation rail, student switcher, planning progress, learning evidence, and one primary next-step button.
+Scene/backdrop: editorial product design board, two adjacent desktop frames, no device chrome
+Subject: family education decision workspace, not a generic SaaS dashboard
+Style/medium: premium editorial web UI, precise grid, accessible typography, restrained icons, polished production mockup
+Composition/framing: wide 16:10 board, left public discovery frame and right private planning frame, aligned grid and shared spacing scale, clear comparison of public and authenticated states
+Lighting/mood: calm, trustworthy, warm, practical, confident
+Color palette: warm ivory #F7F3EA, paper #FFFDF8, forest #123B31, jade #0B6B54, orange #E65326, sage #E8F1EA, sand borders #D9D6CC
+Text: 狮城升学指南; 从今天，到孩子的下一站; 找学校; 学校对比; 升学路径; 我的规划; 当前学生; 下一步行动; 建立第一版规划
+Constraints: no fake claims, no source labels, no watermark, no dark mode, no dense data table, no gradient text, no mismatched component styles
+Avoid: generic purple SaaS, excessive glassmorphism, random rounded rectangles, tiny unreadable text, browser chrome

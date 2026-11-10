@@ -1,0 +1,5 @@
+FROM pgvector/pgvector:pg16
+COPY rag-migrations /rag-migrations
+COPY rag-migrate.sh /rag-migrate.sh
+RUN chmod +x /rag-migrate.sh
+ENTRYPOINT ["/rag-migrate.sh"]

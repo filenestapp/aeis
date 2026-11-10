@@ -1,0 +1,123 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: schooldb
+      POSTGRES_USER: schooldb
+      POSTGRES_PASSWORD: schooldb
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U schooldb -d schooldb"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: ./db
+    environment:
+      DATABASE_URL: postgresql://schooldb:schooldb@postgres:5432/schooldb?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  rag-postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: aeis_ai_vectors
+      POSTGRES_USER: aeis_vector
+      POSTGRES_PASSWORD: aeis_vector
+    ports:
+      - "${RAG_POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - rag_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aeis_vector -d aeis_ai_vectors"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rag-migrate:
+    build:
+      context: ./db
+      dockerfile: Dockerfile.rag
+    environment:
+      RAG_DATABASE_URL: postgresql://aeis_vector:aeis_vector@rag-postgres:5432/aeis_ai_vectors?sslmode=disable
+    depends_on:
+      rag-postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://schooldb:schooldb@postgres:5432/schooldb?sslmode=disable
+      RAG_DATABASE_URL: postgresql://aeis_vector:aeis_vector@rag-postgres:5432/aeis_ai_vectors?sslmode=disable
+      HTTP_ADDR: :8080
+      HTTP_READ_HEADER_TIMEOUT: ${HTTP_READ_HEADER_TIMEOUT:-5s}
+      HTTP_READ_TIMEOUT: ${HTTP_READ_TIMEOUT:-15s}
+      HTTP_WRITE_TIMEOUT: ${HTTP_WRITE_TIMEOUT:-15m}
+      HTTP_IDLE_TIMEOUT: ${HTTP_IDLE_TIMEOUT:-60s}
+      AUTH_DEV_MODE: ${AUTH_DEV_MODE:-true}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-development-only-jwt-secret-change-before-production}
+      AUTH_JWT_ISSUER: ${AUTH_JWT_ISSUER:-sg-school-api}
+      AUTH_JWT_AUDIENCE: ${AUTH_JWT_AUDIENCE:-sg-school-web}
+      AUTH_HASH_PEPPER: ${AUTH_HASH_PEPPER:-development-only-hash-pepper}
+      GRADING_MODEL_ENDPOINT: ${GRADING_MODEL_ENDPOINT:-}
+      GRADING_MODEL_API_KEY: ${GRADING_MODEL_API_KEY:-}
+      GRADING_MODEL_NAME: ${GRADING_MODEL_NAME:-gpt-5.6-luna}
+      GRADING_MODEL_TIMEOUT_MS: ${GRADING_MODEL_TIMEOUT_MS:-600000}
+      GRADING_MODEL_ROLLOUT_PERCENT: ${GRADING_MODEL_ROLLOUT_PERCENT:-100}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      AI_CHAT_ENDPOINT: ${AI_CHAT_ENDPOINT:-}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-}
+      AI_CHAT_API_KEY: ${AI_CHAT_API_KEY:-}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rag-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    environment:
+      API_INTERNAL_URL: http://api:8080
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  collector:
+    build:
+      context: .
+      dockerfile: Dockerfile.collector
+    profiles: ["tools"]
+    environment:
+      DATABASE_URL: postgresql://schooldb:schooldb@postgres:5432/schooldb?sslmode=disable
+    volumes:
+      - ./data/raw:/app/data/raw
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["collect", "moe-schools", "--raw-dir", "data/raw"]
+
+volumes:
+  postgres_data:
+  rag_postgres_data:

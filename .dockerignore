@@ -1,0 +1,10 @@
+.git
+.pytest_cache
+**/__pycache__
+prototype/node_modules
+prototype/dist
+web/node_modules
+web/.next
+data
+*.sqlite3
+

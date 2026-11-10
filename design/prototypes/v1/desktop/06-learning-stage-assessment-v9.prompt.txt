@@ -1,0 +1,13 @@
+Use case: ui-mockup
+Asset type: desktop product prototype for a Singapore education learning centre
+Primary request: design a high-fidelity learning centre screen that introduces a stage assessment entry alongside diagnostic, targeted practice, and wrong-answer review. The stage assessment should be clearly labeled as an Alpha three-question checkpoint, with question count, duration, fixed-form reassurance, and a burnt-orange start action. Below it, show the student learning evidence panels and a calm explanation that results feed the education plan but do not silently change school choices.
+Scene/backdrop: clean responsive web app surface, ivory paper-like background, no device frame
+Subject: parent-and-student learning centre, not an admin dashboard
+Style/medium: editorial education product UI, crisp accessible typography, restrained icons, the same Singapore education brand identity
+Composition/framing: wide 16:10 desktop layout, top navigation, large page title, a four-entry learning grid, stage-assessment card highlighted without overpowering the diagnostic card, right rail with weekly plan and evidence summary
+Lighting/mood: calm, trustworthy, practical, encouraging
+Color palette: ivory, forest green, muted sage, burnt orange primary action, slate text, sand borders
+Materials/textures: subtle paper grain, rounded cards, thin borders, high contrast, generous spacing
+Text: 学习中心; 诊断; 每日练习; 错题复习; 阶段测评; P6 数学阶段测评（Alpha）; 3 题 · 12 分钟; 固定题目顺序，结果会回到当前规划; 开始测评; 不会默默改变学校选择
+Constraints: no source labels, no fake logos, no watermark, no official PSLE claim, do not imply the Alpha checkpoint is a full paper
+Avoid: dense tables, dark mode, tiny text, excessive gradients, marketing hero, browser chrome

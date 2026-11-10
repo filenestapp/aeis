@@ -1,0 +1,1141 @@
+openapi: 3.1.0
+info:
+  title: Singapore Education Navigator API
+  version: 1.0.0
+  description: API for Singapore school profiles, historical admission facts, and deterministic education planning.
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Check API and database health
+      responses:
+        "200": { description: Healthy }
+  /api/v1/stats:
+    get:
+      summary: Get institution counts by level
+      responses:
+        "200": { description: Statistics returned }
+  /api/v1/schools:
+    get:
+      summary: Search and filter schools
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: level, in: query, schema: { type: string, enum: [primary, secondary, mixed, jc, polytechnic, university] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200": { description: Matching schools returned }
+        "400": { description: Invalid query parameter }
+  /api/v1/schools/{slug}:
+    get:
+      summary: Get a school profile and its historical facts
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: School returned }
+        "404": { description: School not found }
+  /api/v1/comparisons:
+    get:
+      summary: List the current family's saved school comparisons
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Saved comparisons returned }
+        "401": { description: Authentication required }
+    post:
+      summary: Save an ordered two-to-three-school comparison
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schoolSlugs]
+              properties:
+                studentId: { type: string, format: uuid }
+                title: { type: string, maxLength: 200 }
+                schoolSlugs: { type: array, minItems: 2, maxItems: 3, uniqueItems: true, items: { type: string } }
+      responses:
+        "201": { description: Comparison saved }
+        "400": { description: Invalid comparison }
+        "401": { description: Authentication required }
+        "404": { description: Student or school not found }
+  /api/v1/comparisons/{comparisonId}:
+    delete:
+      summary: Delete a saved comparison in the current family
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: comparisonId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Comparison deleted }
+        "401": { description: Authentication required }
+        "404": { description: Comparison not found }
+  /api/v1/content:
+    get:
+      summary: List admission knowledge or education news
+      parameters:
+        - { name: kind, in: query, required: true, schema: { type: string, enum: [admission, news] } }
+        - { name: locale, in: query, schema: { type: string, enum: [zh-SG, en-SG], default: zh-SG, description: Preferred display language. Falls back to source content when no reviewed translation exists. } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 24 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200": { description: Content returned }
+  /api/v1/content/{id}:
+    get:
+      summary: Get an admission knowledge or education news article
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: locale, in: query, schema: { type: string, enum: [zh-SG, en-SG], default: zh-SG, description: Preferred display language. Falls back to source content when no reviewed translation exists. } }
+      responses:
+        "200": { description: Content returned }
+        "404": { description: Content not found }
+  /api/v1/ai/answers:
+    post:
+      summary: Answer a public education question from retrieved, cited source excerpts
+      description: Returns source evidence even when the answer model is unavailable or declines to make a grounded answer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query: { type: string, minLength: 1, maxLength: 500 }
+                locale: { type: string, enum: [zh-SG, en-SG], default: zh-SG }
+      responses:
+        "200": { description: Grounded answer and source evidence returned }
+        "400": { description: Invalid question }
+  /api/v1/syllabuses:
+    get:
+      summary: Browse MOE primary curriculum syllabuses
+      parameters:
+        - { name: subject, in: query, schema: { type: string, example: mathematics } }
+        - { name: grade, in: query, schema: { type: integer, minimum: 1, maximum: 6 } }
+        - { name: current, in: query, schema: { type: boolean, default: true, description: Set false to include historical versions } }
+        - { name: q, in: query, schema: { type: string, maxLength: 120, description: Search syllabus titles and extracted text } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200": { description: Syllabus metadata returned }
+  /api/v1/syllabuses/{id}:
+    get:
+      summary: Get one syllabus and its page-aware searchable chunks
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: q, in: query, schema: { type: string, maxLength: 120, description: Filter chunks by a keyword or phrase } }
+        - { name: grade, in: query, schema: { type: integer, minimum: 1, maximum: 6, description: Return content relevant to one primary grade } }
+      responses:
+        "200": { description: Syllabus metadata and chunks returned }
+        "404": { description: Syllabus not found }
+  /api/v1/calendar:
+    get:
+      summary: List academic calendar events for a year
+      parameters:
+        - { name: year, in: query, schema: { type: integer, minimum: 2020, maximum: 2030 } }
+      responses:
+        "200": { description: Calendar returned }
+  /api/v1/maps/search:
+    get:
+      summary: Search Singapore addresses, buildings, roads, bus stops, or postal codes through OneMap
+      parameters:
+        - { name: searchVal, in: query, required: true, schema: { type: string, maxLength: 200 } }
+        - { name: pageNum, in: query, schema: { type: integer, minimum: 1, maximum: 20, default: 1 } }
+      responses:
+        "200": { description: OneMap search results returned }
+        "400": { description: Invalid search request }
+        "503": { description: OneMap credentials or service unavailable }
+  /api/v1/maps/reverse-geocode:
+    get:
+      summary: Resolve a Singapore latitude and longitude to nearby addresses through OneMap
+      parameters:
+        - { name: latitude, in: query, required: true, schema: { type: number } }
+        - { name: longitude, in: query, required: true, schema: { type: number } }
+        - { name: buffer, in: query, schema: { type: integer, minimum: 0, maximum: 500, default: 40 } }
+        - { name: addressType, in: query, schema: { type: string, enum: [All, HDB], default: All } }
+      responses:
+        "200": { description: Nearby addresses returned }
+        "400": { description: Invalid coordinates or buffer }
+  /api/v1/maps/route:
+    get:
+      summary: Get a walking, driving, public transport, or cycling route through OneMap
+      parameters:
+        - { name: start, in: query, required: true, schema: { type: string, example: "1.319728,103.8421" } }
+        - { name: end, in: query, required: true, schema: { type: string, example: "1.319729,103.842158" } }
+        - { name: routeType, in: query, required: true, schema: { type: string, enum: [walk, drive, pt, cycle] } }
+      responses:
+        "200": { description: Route geometry, instructions, and summary returned }
+        "400": { description: Invalid route request }
+  /api/v1/maps/barrier-free-route:
+    get:
+      summary: Get a barrier-free route through OneMap
+      parameters:
+        - { name: start, in: query, required: true, schema: { type: string } }
+        - { name: end, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Barrier-free route returned }
+        "400": { description: Invalid route request }
+  /api/v1/maps/nearby:
+    get:
+      summary: Find nearby MRT/LRT stations or bus stops through OneMap
+      parameters:
+        - { name: type, in: query, required: true, schema: { type: string, enum: [mrt, bus] } }
+        - { name: latitude, in: query, required: true, schema: { type: number } }
+        - { name: longitude, in: query, required: true, schema: { type: number } }
+        - { name: radius_in_meters, in: query, schema: { type: integer, minimum: 1, maximum: 5000, default: 2000 } }
+      responses:
+        "200": { description: Nearby transport stops returned }
+        "400": { description: Invalid nearby request }
+  /api/v1/maps/coordinates:
+    get:
+      summary: Convert coordinates between WGS84, SVY21, and Web Mercator through OneMap
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, enum: [4326to3857, 4326to3414, 3414to3857, 3414to4326, 3857to3414, 3857to4326] } }
+        - { name: latitude, in: query, schema: { type: number } }
+        - { name: longitude, in: query, schema: { type: number } }
+        - { name: X, in: query, schema: { type: number } }
+        - { name: Y, in: query, schema: { type: number } }
+      responses:
+        "200": { description: Converted coordinates returned }
+        "400": { description: Invalid coordinate conversion request }
+  /api/v1/maps/themes:
+    get:
+      summary: List, inspect, retrieve, or check OneMap thematic layers
+      parameters:
+        - { name: operation, in: query, required: true, schema: { type: string, enum: [all, info, retrieve, status] } }
+        - { name: queryName, in: query, schema: { type: string } }
+        - { name: extents, in: query, schema: { type: string, example: "1.291789,103.7796402,1.3290461,103.8726032" } }
+        - { name: moreInfo, in: query, schema: { type: string, enum: [Y, N], default: N } }
+        - { name: dateTime, in: query, schema: { type: string } }
+      responses:
+        "200": { description: OneMap theme response returned }
+        "400": { description: Invalid theme request }
+  /api/v1/maps/planning-areas:
+    get:
+      summary: List OneMap planning areas
+      parameters:
+        - { name: year, in: query, schema: { type: integer } }
+      responses:
+        "200": { description: Planning areas returned }
+  /api/v1/maps/static:
+    get:
+      summary: Generate a OneMap static PNG map
+      parameters:
+        - { name: layerchosen, in: query, schema: { type: string, enum: [default, original, grey, night, landlot], default: default } }
+        - { name: latitude, in: query, schema: { type: number } }
+        - { name: longitude, in: query, schema: { type: number } }
+        - { name: postal, in: query, schema: { type: string } }
+        - { name: zoom, in: query, schema: { type: integer, minimum: 11, maximum: 19, default: 14 } }
+        - { name: width, in: query, schema: { type: integer, minimum: 128, maximum: 512, default: 512 } }
+        - { name: height, in: query, schema: { type: integer, minimum: 128, maximum: 512, default: 512 } }
+      responses:
+        "200": { description: PNG map returned, content: { image/png: {} } }
+        "400": { description: Invalid static map request }
+  /api/v1/ai/psle-plan:
+    post:
+      summary: Generate an evidence-backed PSLE school choice plan
+      description: Uses deterministic cutoff analysis and conversational steering. Historical cutoffs are not returned as admission probabilities.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profile]
+              properties:
+                message: { type: string }
+                currentVersion: { type: integer, minimum: 0 }
+                profile:
+                  type: object
+                  required: [stage, scoreLow, scoreHigh]
+                  properties:
+                    stage: { type: string, enum: [p6] }
+                    scoreLow: { type: integer, minimum: 4, maximum: 30 }
+                    scoreHigh: { type: integer, minimum: 4, maximum: 30 }
+                    postalCode: { type: string }
+                    coedOnly: { type: boolean }
+                    preferIp: { type: boolean }
+                    ambition: { type: string, enum: [balanced, more_reach, safer] }
+      responses:
+        "200": { description: Decision plan returned }
+        "400": { description: Invalid profile or steering request }
+        "422": { description: Insufficient data to create six recommendations }
+  /api/v1/auth/challenges:
+    post:
+      summary: Request a one-time email sign-in challenge
+      description: Returns a generic accepted response. Development mode also returns a one-time token; production requires a configured delivery provider.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              additionalProperties: false
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+      responses:
+        "202": { description: Sign-in challenge accepted }
+        "400": { description: Invalid email or request }
+        "429": { description: Too many sign-in requests }
+  /api/v1/auth/challenges/verify:
+    post:
+      summary: Exchange a one-time challenge for a stateful JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              additionalProperties: false
+              properties:
+                token: { type: string }
+      responses:
+        "200": { description: JWT session created }
+        "400": { description: Challenge invalid, expired, or already consumed }
+  /api/v1/auth/password:
+    post:
+      summary: Sign in with an email address and password
+      description: Exchanges valid credentials for a stateful JWT backed by an active PostgreSQL session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              additionalProperties: false
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, minLength: 8, maxLength: 72 }
+      responses:
+        "200": { description: JWT session created }
+        "401": { description: Email or password is incorrect }
+  /api/v1/auth/register/request:
+    post:
+      summary: Send an email OTP for account registration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              additionalProperties: false
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+      responses:
+        "202": { description: Registration OTP accepted }
+        "400": { description: Invalid email or request }
+        "429": { description: Too many registration requests }
+  /api/v1/auth/register/verify:
+    post:
+      summary: Verify an email OTP and create a password account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code, password]
+              additionalProperties: false
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                code: { type: string, pattern: "^[0-9]{6}$" }
+                password: { type: string, minLength: 8, maxLength: 72 }
+      responses:
+        "200": { description: Account created and JWT session issued }
+        "400": { description: Invalid OTP or password }
+        "409": { description: Email is already registered }
+  /api/v1/auth/google/exchange:
+    post:
+      summary: Exchange a Google OAuth authorization code for a stateful JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, redirectUri]
+              additionalProperties: false
+              properties:
+                code: { type: string }
+                redirectUri: { type: string, format: uri }
+      responses:
+        "200": { description: Google account linked or created and JWT session issued }
+        "400": { description: Invalid Google authorization request }
+        "502": { description: Google identity service unavailable }
+  /api/v1/session:
+    get:
+      summary: Resolve the current stateful JWT session
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Current user returned }
+        "401": { description: JWT or database session state is invalid }
+  /api/v1/me:
+    get:
+      summary: Resolve the current user and family context
+      description: Validates both JWT claims and PostgreSQL session state before resolving active family membership.
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Current user and family returned }
+        "401": { description: JWT or database session state is invalid }
+        "404": { description: No active family membership exists }
+  /api/v1/families:
+    post:
+      summary: Idempotently create or return the user's default family
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Existing active family returned }
+        "201": { description: Default family created }
+        "400": { description: Idempotency key is missing or invalid }
+        "401": { description: JWT or database session state is invalid }
+        "409": { description: Idempotency key was reused for another request }
+    get:
+      summary: List active families available to the current user
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Active family memberships returned }
+        "401": { description: Authentication required }
+  /api/v1/families/current:
+    get:
+      summary: Get the current active family membership
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Current family returned }
+        "401": { description: JWT or database session state is invalid }
+        "404": { description: No active family membership exists }
+    put:
+      summary: Switch the active family context
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [familyId]
+              additionalProperties: false
+              properties:
+                familyId: { type: string, format: uuid }
+      responses:
+        "200": { description: Family context switched }
+        "401": { description: Authentication required }
+        "404": { description: Family membership not found }
+  /api/v1/families/{familyId}/members:
+    get:
+      summary: List members in an active family
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Family members returned }
+        "401": { description: Authentication required }
+        "404": { description: Family not found }
+  /api/v1/families/{familyId}/members/{membershipId}:
+    delete:
+      summary: Revoke a non-owner family member
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: membershipId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Member access revoked }
+        "403": { description: Family owner required }
+        "404": { description: Family member not found }
+        "409": { description: Family owner cannot be revoked }
+  /api/v1/families/{familyId}/notification-preferences:
+    get:
+      summary: List notification preferences for the signed-in family member
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Notification preferences returned }
+        "401": { description: Authentication required }
+        "404": { description: Family not found }
+    put:
+      summary: Upsert an opt-in notification preference
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eventType, channel, enabled]
+              additionalProperties: false
+              properties:
+                studentId: { type: string, format: uuid }
+                eventType: { type: string, enum: [plan_deadline, learning_review_due, family_invitation, academic_calendar_change, news_digest] }
+                channel: { type: string, enum: [email, push, in_app] }
+                enabled: { type: boolean }
+                leadTimeMinutes: { type: integer, minimum: 0, maximum: 525600, nullable: true }
+                quietHours:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    start: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+                    end: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+                    timezone: { type: string, maxLength: 64 }
+      responses:
+        "200": { description: Preference upserted }
+  /api/v1/families/{familyId}/notifications:
+    get:
+      summary: List notification delivery outcomes for the signed-in family member
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        "200": { description: Notification deliveries returned }
+        "401": { description: Authentication required }
+        "404": { description: Family not found }
+        "400": { description: Invalid event, channel, scope, lead time, or quiet hours }
+        "401": { description: Authentication required }
+        "403": { description: Student scope denied }
+        "404": { description: Family or student not found }
+  /api/v1/families/{familyId}/invitations:
+    get:
+      summary: List family invitations
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Invitations returned }
+        "403": { description: Family owner required }
+    post:
+      summary: Create a scoped guardian or student invitation
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, role, studentIds]
+              additionalProperties: false
+              properties:
+                email: { type: string, format: email }
+                role: { type: string, enum: [guardian, student] }
+                studentIds: { type: array, minItems: 1, items: { type: string, format: uuid } }
+                expiresInDays: { type: integer, minimum: 1, maximum: 30, default: 7 }
+      responses:
+        "201": { description: Scoped invitation created }
+        "400": { description: Invalid invitation or scope }
+        "403": { description: Family owner required }
+        "409": { description: Active invitation already exists or idempotency conflict }
+  /api/v1/families/{familyId}/invitations/{invitationId}:
+    delete:
+      summary: Revoke a pending family invitation
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: invitationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Invitation revoked }
+        "403": { description: Family owner required }
+        "404": { description: Invitation not found }
+  /api/v1/families/{familyId}/data-jobs:
+    get:
+      summary: List family privacy jobs
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Privacy jobs returned }
+        "403": { description: Family owner required }
+        "404": { description: Family not found }
+    post:
+      summary: Request a family export or deletion job
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              additionalProperties: false
+              properties:
+                type: { type: string, enum: [export, delete_family, delete_student] }
+                studentId: { type: string, format: uuid }
+                confirmation: { type: string, enum: [DELETE_FAMILY, DELETE_STUDENT] }
+      responses:
+        "202": { description: Privacy job accepted; the response contains its current status and result }
+        "400": { description: Invalid type, student or confirmation }
+        "403": { description: Family owner required }
+        "404": { description: Family or student not found }
+        "409": { description: Idempotency conflict }
+  /api/v1/families/{familyId}/data-jobs/{jobId}:
+    get:
+      summary: Read a family privacy job
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Privacy job returned }
+        "403": { description: Family owner required }
+        "404": { description: Privacy job not found }
+  /api/v1/data-jobs/{jobId}:
+    get:
+      summary: Read a privacy job requested by the current user
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Privacy job returned }
+        "404": { description: Privacy job not found }
+  /api/v1/invitations/{token}/accept:
+    post:
+      summary: Accept a family invitation for the signed-in invited email
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Invitation accepted and family context selected }
+        "403": { description: Signed-in email or access policy mismatch }
+        "404": { description: Invitation not found }
+        "410": { description: Invitation expired }
+        "409": { description: Invitation already used or membership conflict }
+  /api/v1/students:
+    get:
+      summary: List student profiles in the current family
+      description: Returns the current and resumable student context after active family membership checks.
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Student profiles and current context returned }
+        "401": { description: JWT or database session state is invalid }
+    post:
+      summary: Create a consented student profile draft
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName, consent]
+              additionalProperties: false
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 80 }
+                consent:
+                  type: object
+                  required: [accepted, policyVersion]
+                  additionalProperties: false
+                  properties:
+                    accepted: { type: boolean, const: true }
+                    policyVersion: { type: string, const: "2026-08-16" }
+      responses:
+        "201": { description: Student profile draft created }
+        "400": { description: Invalid profile or missing consent/idempotency key }
+        "401": { description: JWT or database session state is invalid }
+        "403": { description: Current member is not the family owner }
+        "409": { description: Student limit or idempotency conflict }
+  /api/v1/students/current:
+    put:
+      summary: Select the current student for this user and family
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [studentId]
+              additionalProperties: false
+              properties:
+                studentId: { type: string, format: uuid }
+      responses:
+        "200": { description: Current student selected }
+        "404": { description: Student is not available in the current family }
+  /api/v1/students/{studentId}:
+    get:
+      summary: Get one authorized student profile
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Student profile and current field versions returned }
+        "404": { description: Student does not exist in the current authorized family }
+  /api/v1/students/{studentId}/profile:
+    patch:
+      summary: Append versioned profile fields and advance onboarding
+      description: Unknown fields are stored with a null value and an explicit status. The expected profile version prevents lost updates.
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedVersion, onboardingStep, fields]
+              additionalProperties: false
+              properties:
+                expectedVersion: { type: integer, minimum: 1 }
+                displayName: { type: string, minLength: 1, maxLength: 80 }
+                onboardingStep: { type: integer, minimum: 1, maximum: 5 }
+                completeOnboarding: { type: boolean, default: false }
+                fields:
+                  type: array
+                  maxItems: 8
+                  items:
+                    type: object
+                    required: [key, status]
+                    additionalProperties: false
+                    properties:
+                      key: { type: string, enum: [stage, citizenship, postal_code, current_school, estimated_psle_score, planning_priority] }
+                      status: { type: string, enum: [known, unknown, not_applicable] }
+                      value: {}
+      responses:
+        "200": { description: Profile checkpoint saved }
+        "400": { description: Invalid field or request }
+        "403": { description: Current member is not the family owner }
+        "404": { description: Student does not exist in the current authorized family }
+        "409": { description: Idempotency or optimistic profile-version conflict }
+        "422": { description: Required profile groups are incomplete }
+  /api/v1/students/{studentId}/goals:
+    get:
+      summary: List formal education goals for an authorized student
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Goals and versioned requirements returned }
+        "404": { description: Student does not exist in the current authorized family }
+    post:
+      summary: Create an idempotent formal education goal
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [goalType, target]
+              additionalProperties: false
+              properties:
+                goalType: { type: string, enum: [secondary_school, pathway, course, skill, application] }
+                target: { type: object }
+                targetDate: { type: string, format: date }
+                owner: { type: string, enum: [student, parent, shared], default: shared }
+                priority: { type: string, enum: [primary, alternative, exploration], default: primary }
+                reason: { type: string, maxLength: 2000 }
+                ruleVersion: { type: string, maxLength: 80 }
+                requirements: { type: array, maxItems: 12, items: { type: object } }
+      responses:
+        "201": { description: Formal goal created }
+        "400": { description: Invalid goal or idempotency key }
+        "403": { description: Planning write permission denied }
+        "404": { description: Student does not exist in the current authorized family }
+        "409": { description: Primary goal or idempotency conflict }
+  /api/v1/goals/{goalId}:
+    patch:
+      summary: Update formal goal state with optimistic versioning
+      parameters:
+        - { name: goalId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Goal state updated }
+        "404": { description: Goal does not exist in the current authorized family }
+        "409": { description: Goal version or idempotency conflict }
+  /api/v1/students/{studentId}/plans:
+    post:
+      summary: Generate and persist the first deterministic PSLE plan version
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Plan and immutable version persisted }
+        "404": { description: Student or goal does not exist in the current authorized family }
+        "422": { description: Known profile evidence or current candidates are insufficient }
+    get:
+      summary: Get the current persisted plan for an authorized student
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Current plan and goal returned; plan may be null }
+        "404": { description: Student does not exist in the current authorized family }
+  /api/v1/students/{studentId}/plan:
+    get:
+      summary: Alias for the current persisted student plan
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Current plan and goal returned }
+  /api/v1/plans/{planId}/versions:
+    get:
+      summary: List immutable versions for an authorized plan
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string, format: uuid } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Plan versions returned }
+        "404": { description: Plan does not exist in the current authorized family }
+  /api/v1/plans/{planId}/versions:preview:
+    post:
+      summary: Preview a deterministic plan version without persisting it
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string, format: uuid } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Unpersisted preview returned }
+        "422": { description: Current evidence or candidates are insufficient }
+  /api/v1/plans/{planId}/versions:confirm:
+    post:
+      summary: Recompute and persist one immutable plan version
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Confirmed immutable plan version returned }
+        "409": { description: Idempotency conflict }
+        "422": { description: Current evidence or candidates are insufficient }
+  /api/v1/students/{studentId}/growth:
+    get:
+      summary: Read the current evidence gaps, bottleneck, intervention, and tasks
+      description: Returns uncertainty explicitly; missing subject evidence is not treated as a weak subject.
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Growth loop returned }
+        "404": { description: Student does not exist in the current authorized family }
+    post:
+      summary: Recompute the actionable growth loop for an authorized student
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Growth loop recomputed and persisted }
+        "403": { description: Planning write permission denied }
+        "404": { description: Student does not exist in the current authorized family }
+        "422": { description: An active education goal is required }
+        "409": { description: Idempotency conflict }
+  /api/v1/tasks/{taskId}:
+    patch:
+      summary: Update one growth task with optimistic concurrency
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedUpdatedAt, status]
+              additionalProperties: false
+              properties:
+                expectedUpdatedAt: { type: string, format: date-time }
+                status: { type: string, enum: [todo, in_progress, completed, skipped] }
+      responses:
+        "200": { description: Task updated and growth loop returned }
+        "400": { description: Invalid task update }
+        "403": { description: Task update permission denied }
+        "404": { description: Task does not exist in the current authorized family }
+        "409": { description: Task version or idempotency conflict }
+  /api/v1/students/{studentId}/learning:
+    get:
+      summary: Get the private learning home for an authorized student
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Learning sessions, mastery snapshots, adaptive recommendation, and available subjects returned }
+        "404": { description: Student does not exist in the current authorized family }
+    post:
+      summary: Start a deterministic Alpha learning session
+      description: Alpha currently supports PSLE Mathematics, English and Science objective items plus rubric-reviewed stage checks. Diagnostic, targeted practice, reassessment, and stage-check sessions never return answer keys before submission.
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                subject: { type: string, enum: [mathematics, english, science], default: mathematics }
+                sessionType: { type: string, enum: [diagnostic, practice, reassessment, stage_check], default: diagnostic }
+                taskId: { type: string, format: uuid }
+                knowledgeNodeKey: { type: string, maxLength: 120 }
+                limit: { type: integer, minimum: 1, maximum: 5, default: 3 }
+      responses:
+        "201": { description: Learning session and question attempts created }
+        "403": { description: Learning write permission denied }
+        "404": { description: Student or task does not exist in the current authorized family }
+        "409": { description: Idempotency conflict }
+        "422": { description: Goal or Alpha subject content is not ready }
+  /api/v1/students/{studentId}/learning/analytics:
+    get:
+      summary: Read explainable learning analytics for an authorized student
+      description: Returns a bounded 7-90 day activity window, daily learning trend, current due or queued review list, and append-only completed review history. The mastery ratio is omitted until at least two confirmed attempts exist.
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: days, in: query, required: false, schema: { type: integer, minimum: 7, maximum: 90, default: 30 } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Learning analytics and explainable review queue returned }
+        "404": { description: Student does not exist in the current authorized family }
+  /api/v1/learning/sessions/{sessionId}:
+    get:
+      summary: Read a private learning session without answer keys
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Session and question attempts returned }
+        "404": { description: Session does not exist in the current authorized family }
+  /api/v1/learning/attempts/{attemptId}:
+    patch:
+      summary: Save one learning answer draft
+      parameters:
+        - { name: attemptId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [response]
+              additionalProperties: false
+              properties:
+                response: { type: object }
+      responses:
+        "200": { description: Answer draft saved }
+        "400": { description: Invalid answer payload }
+        "403": { description: Learning write permission denied }
+        "404": { description: Attempt does not exist in the current authorized family }
+        "409": { description: Session is already graded or idempotency conflict }
+  /api/v1/learning/sessions/{sessionId}/submit:
+    post:
+      summary: Grade a learning session and write mastery evidence
+      description: Exact and numeric results are stored as immutable grading evidence. Rubric answers may receive a deterministic or optional provider-assisted proposal with criterion evidence, but are always marked review_required and enter the family review queue before they can affect mastery.
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+      responses:
+        "200": { description: Session score and evidence summary returned }
+        "403": { description: Learning write permission denied }
+        "404": { description: Session does not exist in the current authorized family }
+        "409": { description: Session is already graded or idempotency conflict }
+  /api/v1/grading/reviews:
+    get:
+      summary: List rubric answers awaiting family review
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, all, queued, in_review, approved, rejected], default: open } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Family-scoped grading reviews returned }
+        "403": { description: Only a family owner or guardian can review answers }
+  /api/v1/grading/reviews/{reviewId}/claim:
+    post:
+      summary: Claim one grading review
+      parameters:
+        - { name: reviewId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Review claimed }
+        "409": { description: Review already resolved or idempotency conflict }
+  /api/v1/grading/reviews/{reviewId}/resolve:
+    post:
+      summary: Approve or reject a grading review
+      parameters:
+        - { name: reviewId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [approved, rejected] }
+                score: { type: number, minimum: 0 }
+                note: { type: string, maxLength: 2000 }
+      responses:
+        "200": { description: Review resolved and mastery evidence updated }
+        "400": { description: Invalid score or resolution }
+        "403": { description: Only a family owner or guardian can review answers }
+        "409": { description: Review already resolved or idempotency conflict }
+  /api/v1/grading/reviews/{reviewId}/appeal:
+    post:
+      summary: Submit one appeal against a resolved grading review
+      parameters:
+        - { name: reviewId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 2000 }
+                requestedScore: { type: number, minimum: 0 }
+      responses:
+        "201": { description: Appeal submitted }
+        "400": { description: Invalid appeal or requested score }
+        "403": { description: Appeal permission denied }
+        "409": { description: Review is not resolved or already has an appeal }
+  /api/v1/grading/appeals:
+    get:
+      summary: List family grading appeals
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, all, submitted, in_review, accepted, rejected], default: open } }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Appeals returned }
+        "403": { description: Appeal permission denied }
+  /api/v1/grading/appeals/{appealId}/claim:
+    post:
+      summary: Claim one grading appeal
+      parameters:
+        - { name: appealId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Appeal claimed }
+        "409": { description: Appeal already resolved or idempotency conflict }
+  /api/v1/grading/appeals/{appealId}/resolve:
+    post:
+      summary: Accept or reject a grading appeal
+      parameters:
+        - { name: appealId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128 }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [accepted, rejected] }
+                score: { type: number, minimum: 0 }
+                note: { type: string, maxLength: 2000 }
+      responses:
+        "200": { description: Appeal resolved and accepted score recalculated }
+        "400": { description: Invalid appeal resolution }
+        "403": { description: Only a family owner or guardian can resolve appeals }
+        "409": { description: Appeal already resolved or idempotency conflict }
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke the current JWT session
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Session revoked }
+        "401": { description: JWT or database session state is invalid }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

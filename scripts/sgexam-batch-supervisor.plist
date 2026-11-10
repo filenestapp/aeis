@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.aeis.sgexam-question-bank</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python</string>
+    <string>/Users/USER/work/ai.prompt/aeis/scripts/run_sgexam_batch_supervisor.py</string>
+    <string>--repo-root</string>
+    <string>/Users/USER/work/ai.prompt/aeis</string>
+    <string>--total-papers</string>
+    <string>5490</string>
+    <string>--chunk-size</string>
+    <string>250</string>
+    <string>--workers</string>
+    <string>4</string>
+    <string>--max-failures</string>
+    <string>250</string>
+    <string>--builder</string>
+    <string>scripts/build_sgexam_high_accuracy_v6.py</string>
+    <string>--expected-parser-version</string>
+    <string>sgexam-high-accuracy-v6</string>
+    <string>--regression-script</string>
+    <string>scripts/run_regression_v6.py</string>
+    <string>--strict-quality-gates</string>
+    <string>--include-mixed-writing</string>
+    <string>--priority-levels</string>
+    <string>5,6</string>
+    <string>--output-root</string>
+    <string>data/exam_question_bank_review_v6_live</string>
+    <string>--asset-root</string>
+    <string>data/exam_question_bank_review_v6_live/assets</string>
+    <string>--cache-root</string>
+    <string>data/exam_question_bank_review/.ocr_cache</string>
+    <string>--state-prefix</string>
+    <string>data/exam_question_bank_review_v6_live/batch-state</string>
+    <string>--supervisor-state</string>
+    <string>data/exam_question_bank_review_v6_live/supervisor-state.json</string>
+    <string>--status-file</string>
+    <string>data/exam_question_bank_review_v6_live/supervisor-status.json</string>
+    <string>--lock-file</string>
+    <string>data/exam_question_bank_review_v6_live/supervisor.lock</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/USER/work/ai.prompt/aeis</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/Users/USER/work/ai.prompt/aeis/data/exam_question_bank_review/supervisor-v5.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/USER/work/ai.prompt/aeis/data/exam_question_bank_review/supervisor-v5.log</string>
+</dict>
+</plist>

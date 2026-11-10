@@ -1,0 +1,13 @@
+Use case: ui-mockup
+Asset type: desktop product prototype for a Singapore education planning app
+Primary request: design a polished wrong-answer library page for parents and P5/P6 students. The page should make the learning loop visible: each card shows the question, knowledge point, error type, score, last mistake date, next retest date, and a clear lifecycle badge. Include a slim top navigation in the established ivory, forest-green, and orange brand identity, a calm page header, status and subject filters, a focused retest-due summary, and card actions for mark explained, start retest, and mark resolved.
+Scene/backdrop: clean responsive web app surface, ample ivory whitespace, subtle warm paper texture, no device frame
+Subject: learning evidence dashboard, not an admin table
+Style/medium: high-fidelity UI/UX mockup, editorial education product design, crisp typography, restrained iconography
+Composition/framing: wide 16:10 desktop view, left-aligned content column, cards in a readable vertical stack, a narrow right rail with a small next-retest summary; make hierarchy and interaction states easy to inspect
+Lighting/mood: calm, trustworthy, encouraging, focused
+Color palette: ivory background, dark forest green headings, muted sage surfaces, burnt orange primary actions, slate secondary text, light sand borders
+Materials/textures: paper-like background grain kept very subtle, rounded 16px cards, thin borders, accessible contrast
+Text: 错题库; 把题目、错因和下一次复测放在一起; 待复测; 已讲解; 开始复测; 标记已解决; 知识点; 最近错误; 下次复测
+Constraints: no source labels, no fake logos, no watermark, no dense spreadsheet grid, no marketing hero, no chart that implies mastery certainty
+Avoid: clutter, tiny text, dark mode, unrealistic data claims, excessive gradients, browser chrome

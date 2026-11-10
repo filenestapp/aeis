@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+build/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Data (51 GB of raw sources, OCR caches and question assets; transfer separately)
+data/
+backups/
+output/
+*.sqlite3
+*.dump
+
+# Scratch work and local tool state
+tmp/
+.remember/
+.playwright-mcp/
+.DS_Store
+
+# QA screenshots and run artefacts
+.artifacts/
+artifacts/
+web/qa-*.png
+web/test-results/
+web/logs/
+web/tmp/
+prototype/qa-*.png
+
+# Node
+node_modules/
+.npm-cache/
+prototype/dist/
+web/.next/
+web/tsconfig.tsbuildinfo

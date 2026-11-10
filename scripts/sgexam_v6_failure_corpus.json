@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "source_report": "/Users/USER/work/ai.prompt/aeis/output/sgexam/2026-09-09-failure-analysis.md",
+  "purpose": "Source-backed acceptance and safe-negative regression facts. This isolated corpus does not alter the production regression manifest.",
+  "samples": [
+    {"paper_id": 2030, "output_stem": "8f26cb0e6775b5a18c04f7e3733603ba2e11443917df88bc8c1df0e65f98abc9", "question_count": 40, "answered_count": 40, "exact_question_numbers": [1, 40], "dialogue_numbers": [26, 29], "dialogue_option_count": 8, "inline_numbers": [16, 20], "inline_option_count": 4},
+    {"paper_id": 1015, "output_stem": "fa8d697151fa86278c365e019472a2c14df61692f6b8c1c0061436450b5c0db4", "one_unanswered_writing_task": {"question_count": 1, "answered_count": 0, "source_question_number": null}},
+    {"paper_id": 1571, "output_stem": "3d16cc2ad73422acfe5c96bd262661a4d2a343c9b054b6b10df4a14ed7d18e64", "exact_question_numbers": [1, 41], "multipart_answer_parent_numbers": [31, 41], "source_page_by_question": {"35": 32}, "structured_stem_fragments": {"31": ["(i) where digestion ends", "(ii) where water is absorbed from undigested food", "(b) State what digestion is"]}},
+    {"paper_id": 1262, "output_stem": "7db213d5c666cc3cb4104fa86e1243baaacd6300c2e3791f24f041be2f3e811d", "exact_question_count": 45, "answered_count": 0, "solution_review_pages": [47, 56], "forbid_answers_from_blank_units": true, "max_same_region_inferences": 1, "answered_bank_ready": false, "source_page_by_component_number": {"paper_1_booklet_a:7": 6}},
+    {"paper_id": 116, "output_stem": "8135ce665e4d7d5d0b204dd53aef8791818254e6fd665885dad4550f83e1f9b9", "question_count": 102, "answered_count": 79, "paper_2_numbers": [1, 80], "section_question_counts": {"paper_1": 20, "paper_2_booklet_a": 80, "writing_page_2": 1, "writing_page_4": 1}, "source_page_by_component_number": {"paper_1:2": 5}},
+    {"paper_id": 190, "output_stem": "52385ccf805a4dc0dde131892e93ccf18f2c8fa4d0e05f22ffd9635b2098047a", "q1_options": ["on", "over", "from", "through"], "q1_answer_option": "4", "q1_answer_text": "through", "source_conflict": {"printed_number": 81, "review_required": true}}
+  ]
+}

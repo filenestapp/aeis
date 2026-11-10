@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-07T19:55:00+08:00",
+  "title": "Design System: Singapore Education Navigator",
+  "extensions": {
+    "shadows": [
+      { "name": "ambient-card", "value": "0 8px 26px rgba(18, 59, 49, .07)", "purpose": "Separate major paper surfaces from the ivory page." },
+      { "name": "floating-menu", "value": "0 18px 45px rgba(18, 59, 49, .14)", "purpose": "Lift menus and popovers above the workspace." }
+    ],
+    "motion": [
+      { "name": "standard", "value": "180ms cubic-bezier(.2, .8, .2, 1)", "purpose": "Button, navigation, and card state transitions." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "700px" },
+      { "name": "tablet", "value": "920px" },
+      { "name": "wide", "value": "1320px" }
+    ],
+    "narrative": {
+      "northStar": "The family decision desk",
+      "oneNextStepRule": "Orange is reserved for the one consequential action on a surface."
+    }
+  }
+}
