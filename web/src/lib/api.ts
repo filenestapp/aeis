@@ -10,8 +10,11 @@ export type School = {
   gifted?: boolean; integratedProgramme?: boolean; latitude?: number; longitude?: number;
   distanceMeters?: number;
   extra?: Record<string, unknown>;
-  latestCutoff?: number; latestCutoffYear?: string;
+  cutoffSummary?: CutoffSummary;
 };
+
+/** Latest-year admission ranges per posting group / stream, from the API. */
+export type CutoffSummary = { academicYear: string; scoreSystem: string; items: { stream: string; low?: number; high: number }[] };
 
 export type Cutoff = { academicYear: string; stage: string; programme: string; stream: string; affiliation: string; scoreSystem: string; scoreLow?: number; scoreHigh?: number; gradeProfile?: string; gpa?: number; intake?: number; rawValue?: string };
 export type InstitutionStatistic = { academicYear: number; metric: string; sex: string; value?: number };
@@ -32,7 +35,7 @@ export type SchoolProgramme = { dataYear: number; category: string; domain: stri
 export type NSGEvent = { title: string; sport: string; eventYear?: number; eventDate: string; council: string; relatedDocuments: number };
 export type PerformanceInsight = { performanceYear: number; scoreMin?: number; scoreMax?: number; studentsInRange?: number; cohortSize?: number; percentage?: number; top10AvgAl?: number };
 export type SchoolDetail = { data: School; cutoffs: Cutoff[]; p1Registration: P1Record[]; ccaOutcomes: CCAOutcome[]; ccaRankings: CCARanking[]; subjects: string[]; currentCCAs: CurrentCCA[]; programmes: SchoolProgramme[]; nsgEvents: NSGEvent[]; performanceInsights: PerformanceInsight[]; institutionStatistics?: InstitutionStatistic[] };
-export type SchoolList = { data: School[]; meta: { limit: number; offset: number; count: number; total: number } };
+export type SchoolList = { data: School[]; meta: { limit: number; offset: number; count: number; total: number; dataUpdatedAt?: string | null } };
 export type ContentKind = "admission" | "news";
 export type ContentDocument = {
   id: number;

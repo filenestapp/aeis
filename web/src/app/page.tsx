@@ -37,7 +37,7 @@ export default async function Home() {
 
   return <>
     <JsonLd data={faq} />
-    <HomePlanner schoolsByStage={{ primary: primary.data, secondary: secondary.data, polytechnic: polytechnic.data, university: university.data }} schoolTotalsByStage={{ primary: primary.meta.total, secondary: secondary.meta.total, polytechnic: polytechnic.meta.total, university: university.meta.total }} />
+    <HomePlanner schoolsByStage={{ primary: primary.data, secondary: secondary.data, polytechnic: polytechnic.data, university: university.data }} schoolTotalsByStage={{ primary: primary.meta.total, secondary: secondary.meta.total, polytechnic: polytechnic.meta.total, university: university.meta.total }} dataUpdatedAt={secondary.meta.dataUpdatedAt ?? undefined} />
     <section className="container" style={{ paddingTop: 58 }}>
       <p className="eyebrow">{content.information.eyebrow}</p>
       <h2 className="section-title">{content.information.title}</h2>

@@ -18,7 +18,6 @@ func (a *API) listNearbySchools(w http.ResponseWriter, r *http.Request) {
 			SELECT i.id, i.slug, i.canonical_name, i.level, i.moe_school_code,
 			       p.planning_area, p.zone, p.ownership_type, p.gender, p.address,
 			       p.postal_code, p.website, p.latitude, p.longitude,
-			       latest.score_high, latest.academic_year,
 			       6371000.0 * 2.0 * asin(sqrt(
 				       power(sin(radians(p.latitude::double precision - $1) / 2.0), 2.0) +
 				       cos(radians($1)) * cos(radians(p.latitude::double precision)) *
@@ -26,13 +25,6 @@ func (a *API) listNearbySchools(w http.ResponseWriter, r *http.Request) {
 			       )) AS distance_meters
 			FROM institutions i
 			JOIN institution_profiles p ON p.institution_id = i.id
-			LEFT JOIN LATERAL (
-				SELECT score_high, academic_year
-				FROM admission_cutoffs c
-				WHERE (c.institution_id = i.id OR c.institution_id = COALESCE((p.extra_json->>'profileAliasOf')::bigint, 0))
-				  AND c.score_high IS NOT NULL
-				ORDER BY academic_year DESC, c.id DESC LIMIT 1
-			) latest ON true
 			WHERE p.latitude IS NOT NULL
 			  AND p.longitude IS NOT NULL
 			  AND ($3 = '' OR i.level = $3)
@@ -40,7 +32,7 @@ func (a *API) listNearbySchools(w http.ResponseWriter, r *http.Request) {
 		SELECT id, slug, canonical_name, level, moe_school_code,
 		       planning_area, zone, ownership_type, gender, address,
 		       postal_code, website, latitude, longitude,
-		       score_high, academic_year, distance_meters
+		       distance_meters
 		FROM distances
 		WHERE distance_meters <= $4
 		ORDER BY distance_meters, canonical_name
@@ -57,7 +49,7 @@ func (a *API) listNearbySchools(w http.ResponseWriter, r *http.Request) {
 		if err := rows.Scan(&school.ID, &school.Slug, &school.Name, &school.Level, &school.MOECode,
 			&school.PlanningArea, &school.Zone, &school.OwnershipType, &school.Gender,
 			&school.Address, &school.PostalCode, &school.Website, &school.Latitude, &school.Longitude,
-			&school.LatestCutoff, &school.LatestCutoffYear, &school.DistanceMeters); err != nil {
+			&school.DistanceMeters); err != nil {
 			writeError(w, http.StatusInternalServerError, "scan nearby schools")
 			return
 		}

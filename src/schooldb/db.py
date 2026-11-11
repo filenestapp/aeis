@@ -107,9 +107,14 @@ class Database:
             ).fetchone()
             if keyed:
                 return self._profile_alias_target(int(keyed[0]))
+        # Sources reuse one short name across levels ("Admiralty" is both a
+        # primary and a secondary school on sgschooling), so an alias only
+        # counts when it points at an institution of a compatible level.
         alias = self.conn.execute(
-            "SELECT institution_id FROM institution_aliases WHERE source_id = ? AND alias = ?",
-            (source_id, name),
+            """SELECT a.institution_id FROM institution_aliases a
+               JOIN institutions i ON i.id = a.institution_id
+               WHERE a.source_id = ? AND a.alias = ? AND (i.level = ? OR i.level = 'mixed')""",
+            (source_id, name, level),
         ).fetchone()
         if alias:
             return self._profile_alias_target(int(alias[0]))

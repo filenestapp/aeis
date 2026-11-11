@@ -67,6 +67,7 @@ def collect_moe_supplements(db: Database, fetcher: Fetcher) -> int:
         name = row["School_name"].strip()
         section = (row.get("school_section") or "").strip()
         institution_id = db.official_institution(name, _level(name, section))
+        grouping, generic = _cca_grouping_and_name(row)
         db.conn.execute(
             """INSERT INTO school_current_ccas
                (institution_id, data_year, school_section, grouping, generic_name,
@@ -75,8 +76,7 @@ def collect_moe_supplements(db: Database, fetcher: Fetcher) -> int:
                ON CONFLICT(institution_id, data_year, school_section, grouping, generic_name,
                            customized_name) DO UPDATE SET
                  source_document_id=excluded.source_document_id""",
-            (institution_id, DATA_YEAR, section, (row.get("cca_grouping_desc") or "").strip(),
-             (row.get("cca_generic_name") or "").strip(),
+            (institution_id, DATA_YEAR, section, grouping, generic,
              (row.get("cca_customized_name") or "").strip(), document.id),
         )
         count += 1
@@ -117,3 +117,24 @@ def collect_moe_supplements(db: Database, fetcher: Fetcher) -> int:
             )
             count += 1
     return count
+
+
+CCA_GROUPINGS = {
+    "PHYSICAL SPORTS", "UNIFORMED GROUPS", "VISUAL AND PERFORMING ARTS",
+    "CLUBS AND SOCIETIES", "OTHERS",
+}
+
+
+def _cca_grouping_and_name(row: dict[str, str]) -> tuple[str, str]:
+    """Return (grouping, generic name) for a CCA dataset row.
+
+    The data.gov.sg CCA dataset publishes the grouping (e.g. PHYSICAL SPORTS)
+    under ``cca_generic_name`` and the CCA (e.g. BADMINTON) under
+    ``cca_grouping_desc``. Detect that by the known grouping names so the
+    columns stay right if MOE ever fixes the dataset.
+    """
+    grouping = (row.get("cca_grouping_desc") or "").strip()
+    generic = (row.get("cca_generic_name") or "").strip()
+    if generic.upper() in CCA_GROUPINGS and grouping.upper() not in CCA_GROUPINGS:
+        return generic, grouping
+    return grouping, generic

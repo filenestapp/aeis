@@ -32,31 +32,30 @@ type API struct {
 }
 
 type School struct {
-	ID                  int64    `json:"id"`
-	Slug                string   `json:"slug"`
-	Name                string   `json:"name"`
-	Level               string   `json:"level"`
-	MOECode             *string  `json:"moeSchoolCode,omitempty"`
-	PlanningArea        *string  `json:"planningArea,omitempty"`
-	Zone                *string  `json:"zone,omitempty"`
-	OwnershipType       *string  `json:"ownershipType,omitempty"`
-	Gender              *string  `json:"gender,omitempty"`
-	Address             *string  `json:"address,omitempty"`
-	PostalCode          *string  `json:"postalCode,omitempty"`
-	Website             *string  `json:"website,omitempty"`
-	Phone               *string  `json:"phone,omitempty"`
-	Email               *string  `json:"email,omitempty"`
-	Session             *string  `json:"session,omitempty"`
-	SAP                 *bool    `json:"sap,omitempty"`
-	Autonomous          *bool    `json:"autonomous,omitempty"`
-	Gifted              *bool    `json:"gifted,omitempty"`
-	IntegratedProgramme *bool    `json:"integratedProgramme,omitempty"`
-	Latitude            *float64 `json:"latitude,omitempty"`
-	Longitude           *float64 `json:"longitude,omitempty"`
-	DistanceMeters      *float64 `json:"distanceMeters,omitempty"`
-	Extra               any      `json:"extra,omitempty"`
-	LatestCutoff        *float64 `json:"latestCutoff,omitempty"`
-	LatestCutoffYear    *string  `json:"latestCutoffYear,omitempty"`
+	ID                  int64          `json:"id"`
+	Slug                string         `json:"slug"`
+	Name                string         `json:"name"`
+	Level               string         `json:"level"`
+	MOECode             *string        `json:"moeSchoolCode,omitempty"`
+	PlanningArea        *string        `json:"planningArea,omitempty"`
+	Zone                *string        `json:"zone,omitempty"`
+	OwnershipType       *string        `json:"ownershipType,omitempty"`
+	Gender              *string        `json:"gender,omitempty"`
+	Address             *string        `json:"address,omitempty"`
+	PostalCode          *string        `json:"postalCode,omitempty"`
+	Website             *string        `json:"website,omitempty"`
+	Phone               *string        `json:"phone,omitempty"`
+	Email               *string        `json:"email,omitempty"`
+	Session             *string        `json:"session,omitempty"`
+	SAP                 *bool          `json:"sap,omitempty"`
+	Autonomous          *bool          `json:"autonomous,omitempty"`
+	Gifted              *bool          `json:"gifted,omitempty"`
+	IntegratedProgramme *bool          `json:"integratedProgramme,omitempty"`
+	Latitude            *float64       `json:"latitude,omitempty"`
+	Longitude           *float64       `json:"longitude,omitempty"`
+	DistanceMeters      *float64       `json:"distanceMeters,omitempty"`
+	Extra               any            `json:"extra,omitempty"`
+	CutoffSummary       *CutoffSummary `json:"cutoffSummary,omitempty"`
 }
 
 func profileAliasID(extra any) int64 {
@@ -370,6 +369,30 @@ func (a *API) health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "time": time.Now().UTC()})
 }
 
+// directoryFilter keeps the public directory to one row per real school:
+// profile aliases and "↳ Affiliated" rows already roll their records into the
+// main school, and school-level rows without an MOE profile or any admission
+// history are leftovers from other sources (competition teams, merged-school
+// labels). With no stage or search, private and training centres are left out
+// so the default list is MOE schools; picking "private" or searching by name
+// still finds them. A search also matches source aliases and hidden alias
+// rows ("ACS (BR)"), returning the main school. $1 is the level, $2 the
+// search text.
+const directoryFilter = `NOT COALESCE(p.extra_json ? 'profileAliasOf', false)
+		  AND i.canonical_name NOT LIKE '%↳%'
+		  AND (i.level NOT IN ('primary', 'secondary', 'jc', 'mixed')
+		       OR p.ownership_type IS NOT NULL
+		       OR EXISTS (SELECT 1 FROM admission_cutoffs c WHERE c.institution_id = i.id)
+		       OR EXISTS (SELECT 1 FROM p1_registration r WHERE r.institution_id = i.id))
+		  AND (i.level = $1 OR ($1 = '' AND ($2 <> '' OR i.level <> 'private')))
+		  AND ($2 = '' OR i.canonical_name ILIKE '%' || $2 || '%' OR similarity(i.canonical_name, $2) > 0.25
+		       OR EXISTS (SELECT 1 FROM institution_aliases a
+		                  WHERE a.institution_id = i.id AND a.alias ILIKE '%' || $2 || '%')
+		       OR EXISTS (SELECT 1 FROM institutions ai
+		                  JOIN institution_profiles ap ON ap.institution_id = ai.id
+		                  WHERE ap.extra_json->>'profileAliasOf' = i.id::text
+		                    AND ai.canonical_name ILIKE '%' || $2 || '%'))`
+
 func (a *API) listSchools(w http.ResponseWriter, r *http.Request) {
 	limit := boundedInt(r.URL.Query().Get("limit"), 24, 1, 100)
 	offset := boundedInt(r.URL.Query().Get("offset"), 0, 0, 100000)
@@ -378,8 +401,8 @@ func (a *API) listSchools(w http.ResponseWriter, r *http.Request) {
 	var total int
 	err := a.db.QueryRow(r.Context(), `
 		SELECT count(*) FROM institutions i
-		WHERE ($1 = '' OR i.level = $1)
-		  AND ($2 = '' OR i.canonical_name ILIKE '%' || $2 || '%' OR similarity(i.canonical_name, $2) > 0.25)`, level, query).Scan(&total)
+		LEFT JOIN institution_profiles p ON p.institution_id = i.id
+		WHERE `+directoryFilter, level, query).Scan(&total)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "count schools")
 		return
@@ -389,18 +412,10 @@ func (a *API) listSchools(w http.ResponseWriter, r *http.Request) {
 		SELECT i.id, i.slug, i.canonical_name, i.level, i.moe_school_code,
 		       p.planning_area, p.zone, p.ownership_type, p.gender, p.address,
 		       p.postal_code, p.website, p.latitude, p.longitude,
-		       latest.score_high, latest.academic_year
+		       COALESCE((p.extra_json->>'profileAliasOf')::bigint, 0)
 		FROM institutions i
 		LEFT JOIN institution_profiles p ON p.institution_id = i.id
-		LEFT JOIN LATERAL (
-			SELECT score_high, academic_year
-			FROM admission_cutoffs c
-			WHERE (c.institution_id = i.id OR c.institution_id = COALESCE((p.extra_json->>'profileAliasOf')::bigint, 0))
-			  AND c.score_high IS NOT NULL
-			ORDER BY academic_year DESC, c.id DESC LIMIT 1
-		) latest ON true
-		WHERE ($1 = '' OR i.level = $1)
-		  AND ($2 = '' OR i.canonical_name ILIKE '%' || $2 || '%' OR similarity(i.canonical_name, $2) > 0.25)
+		WHERE `+directoryFilter+`
 		ORDER BY CASE WHEN $2 = '' THEN 0 ELSE similarity(i.canonical_name, $2) END DESC,
 		         i.canonical_name
 		LIMIT $3 OFFSET $4`, level, query, limit, offset)
@@ -411,20 +426,45 @@ func (a *API) listSchools(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	schools := make([]School, 0, limit)
+	aliases := make([]int64, 0, limit)
 	for rows.Next() {
 		var school School
+		var aliasID int64
 		if err := rows.Scan(&school.ID, &school.Slug, &school.Name, &school.Level, &school.MOECode,
 			&school.PlanningArea, &school.Zone, &school.OwnershipType, &school.Gender,
-			&school.Address, &school.PostalCode, &school.Website, &school.Latitude, &school.Longitude, &school.LatestCutoff,
-			&school.LatestCutoffYear); err != nil {
+			&school.Address, &school.PostalCode, &school.Website, &school.Latitude, &school.Longitude,
+			&aliasID); err != nil {
 			writeError(w, http.StatusInternalServerError, "scan schools")
 			return
 		}
 		schools = append(schools, school)
+		aliases = append(aliases, aliasID)
+	}
+	if err := rows.Err(); err != nil {
+		writeError(w, http.StatusInternalServerError, "read schools")
+		return
+	}
+	summaries, err := a.cutoffSummaries(r.Context(), schools, aliases)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "query cutoff summaries")
+		return
+	}
+	for index := range schools {
+		schools[index].CutoffSummary = summaries[schools[index].ID]
+	}
+	// Last successful run of a school-data collector (exam papers and
+	// syllabus collectors refresh learning content, not school records).
+	var dataUpdatedAt *string
+	if err := a.db.QueryRow(r.Context(), `
+		SELECT to_char(max(finished_at) AT TIME ZONE 'Asia/Singapore', 'YYYY-MM-DD')
+		FROM crawl_runs
+		WHERE status = 'succeeded' AND collector NOT LIKE 'sgexam%' AND collector NOT LIKE '%syllabus%'`).Scan(&dataUpdatedAt); err != nil {
+		writeError(w, http.StatusInternalServerError, "query data freshness")
+		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"data": schools,
-		"meta": map[string]any{"limit": limit, "offset": offset, "count": len(schools), "total": total},
+		"meta": map[string]any{"limit": limit, "offset": offset, "count": len(schools), "total": total, "dataUpdatedAt": dataUpdatedAt},
 	})
 }
 
@@ -436,7 +476,7 @@ func (a *API) getSchool(w http.ResponseWriter, r *http.Request) {
 		       p.planning_area, p.zone, p.ownership_type, p.gender, p.address,
 		       p.postal_code, p.website, p.phone, p.email, p.session, p.sap,
 		       p.autonomous, p.gifted, p.integrated_programme, p.latitude, p.longitude,
-		       p.extra_json, NULL::numeric, NULL::text
+		       p.extra_json
 		FROM institutions i
 		LEFT JOIN institution_profiles p ON p.institution_id = i.id
 		WHERE i.slug = $1`, slug).Scan(
@@ -444,8 +484,7 @@ func (a *API) getSchool(w http.ResponseWriter, r *http.Request) {
 		&school.PlanningArea, &school.Zone, &school.OwnershipType, &school.Gender,
 		&school.Address, &school.PostalCode, &school.Website, &school.Phone, &school.Email,
 		&school.Session, &school.SAP, &school.Autonomous, &school.Gifted, &school.IntegratedProgramme,
-		&school.Latitude, &school.Longitude, &school.Extra, &school.LatestCutoff,
-		&school.LatestCutoffYear,
+		&school.Latitude, &school.Longitude, &school.Extra,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "school not found")
@@ -462,6 +501,7 @@ func (a *API) getSchool(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "query cutoffs")
 		return
 	}
+	school.CutoffSummary = summarizeCutoffs(school.Level, cutoffs)
 	p1, err := a.schoolP1(r, school.ID, profileAliasOf)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "query P1 records")

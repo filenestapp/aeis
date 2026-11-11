@@ -10,7 +10,7 @@ type Answer = { title: string; intro: string; points: AnswerPoint[] };
 
 export type HomePlannerContent = {
   metadata: { title: string; description: string };
-  hero: { titleAccent: string; title: string; description: string; updated: string; questionLabel: string; submit: string; commonQuestions: string };
+  hero: { titleAccent: string; title: string; description: string; updated: (date: string) => string; questionLabel: string; submit: string; commonQuestions: string };
   stages: Record<StageId, { name: string; detail: string }>;
   tasks: Record<TaskId, { label: string; question: string; cardTitle: string; cardDescription: string; note?: string }>;
   answers: Record<TaskId, Answer>;
@@ -22,7 +22,7 @@ export type HomePlannerContent = {
     moreSchools: string;
     typeLabel: string;
     tableLabel: string;
-    tabs: { all: string; boys: string; girls: string; mixed: string };
+    total: (count: number) => string;
     columns: string[];
     school: string;
     compare: string;
@@ -30,7 +30,6 @@ export type HomePlannerContent = {
     noData: string;
     disclaimer: string;
     compareSelected: (count: number) => string;
-    reference: (value: number) => string;
     referenceUnavailable: string;
     gender: { boys: string; girls: string; coed: string; pending: string };
     pending: string;

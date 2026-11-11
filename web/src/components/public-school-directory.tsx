@@ -5,6 +5,8 @@ import { ArrowRight, BookOpen, Buildings, Check, GraduationCap, MapPin, Magnifyi
 import { useMemo, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import type { School } from "@/lib/api";
+import { cutoffSummaryLines, cutoffSummaryScale, formatCutoffSummary } from "@/lib/cutoff-summary";
+import { schoolLabel } from "@/lib/school-labels";
 import { getSchoolDirectoryContent } from "@/lib/school-directory-content";
 import { localizedPath } from "@/lib/locale";
 import styles from "./public-school-directory.module.css";
@@ -16,6 +18,7 @@ const filterIcons = {
   jc: GraduationCap,
   polytechnic: GraduationCap,
   university: Student,
+  private: Buildings,
 };
 
 function queryHref(locale: ReturnType<typeof useLocale>, query: string, level: string, next: { q?: string; level?: string; page?: number } = {}) {
@@ -69,15 +72,17 @@ export function PublicSchoolDirectory({ schools, total, query, level, page, limi
           {schools.map((school) => {
             const isSelected = compareSlugs.includes(school.slug);
             const isDisabled = compareSlugs.length >= 3 && !isSelected;
-            const reference = school.latestCutoff === undefined || school.latestCutoff === null ? content.results.referenceUnavailable : `${content.results.reference(school.latestCutoff)}${school.latestCutoffYear ? ` · ${school.latestCutoffYear}` : ""}`;
+            const reference = school.cutoffSummary
+              ? <span className={styles.referenceLines} title={formatCutoffSummary(school.cutoffSummary)}><small>{cutoffSummaryScale(school.cutoffSummary)}</small>{cutoffSummaryLines(school.cutoffSummary).map((line) => <span key={line}>{line}</span>)}</span>
+              : school.level === "primary" ? content.results.p1Reference : content.results.referenceUnavailable;
             const location = school.address || school.postalCode || content.results.pending;
             const pathway = school.integratedProgramme ? content.results.facts.integratedProgramme : school.sap ? content.results.facts.sap : content.results.facts.details;
             return <article className={styles.schoolCard} key={school.id}>
               <div className={styles.cardAccent} aria-hidden="true" />
               <div className={styles.cardBody}>
-                <div className={styles.cardTop}><span className={styles.publicTag}>{content.results.publicRecord}</span><span>{content.levels[school.level] ?? school.level}</span>{school.latestCutoff !== undefined && school.latestCutoff !== null && <strong>{content.results.reference(school.latestCutoff)}</strong>}</div>
+                <div className={styles.cardTop}><span className={styles.publicTag}>{content.results.publicRecord}</span><span>{content.levels[school.level] ?? school.level}</span></div>
                 <h3><Link href={localizedPath(locale, `/schools/${school.slug}`)}>{school.name}</Link></h3>
-                <div className={styles.metaChips}><span><MapPin size={15} weight="duotone" />{school.planningArea || content.results.pending}</span><span>{school.ownershipType || content.results.pending}</span><span>{school.gender || content.results.pending}</span></div>
+                <div className={styles.metaChips}>{school.planningArea && <span><MapPin size={15} weight="duotone" />{school.planningArea}</span>}{school.ownershipType && <span>{schoolLabel(locale, "ownership", school.ownershipType)}</span>}{school.gender && <span>{schoolLabel(locale, "gender", school.gender)}</span>}</div>
                 <dl className={styles.facts}><div><dt>{content.results.facts.historicalReference}</dt><dd>{reference}</dd></div><div><dt>{content.results.facts.location}</dt><dd>{location}</dd></div><div><dt>{content.results.facts.pathway}</dt><dd>{pathway}</dd></div></dl>
                 <div className={styles.cardFooter}><Link href={localizedPath(locale, `/schools/${school.slug}`)} className={styles.detailLink}>{content.results.viewDetails} <ArrowRight size={16} /></Link><button type="button" className={isSelected ? styles.compareSelected : styles.compareButton} disabled={isDisabled} aria-pressed={isSelected} onClick={() => toggleCompare(school.slug)}>{isSelected ? <Check size={16} weight="bold" /> : <Scales size={16} weight="duotone" />}{isSelected ? content.results.addedToCompare : isDisabled ? content.results.comparisonFull : content.results.addToCompare}</button></div>
               </div>

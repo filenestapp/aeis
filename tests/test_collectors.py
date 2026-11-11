@@ -7,6 +7,7 @@ import pytest
 from schooldb.collectors.moe import _level
 from schooldb.collectors.datagov import _geo_coordinates, _records, _value
 from schooldb.collectors.amity import _campus_profile, _programme_links
+from schooldb.collectors.moe_supplements import _cca_grouping_and_name
 from schooldb.collectors.moe_knowledge import _calendar_events, _matches_admission, _matches_aeis, _sitemap, _summary
 from schooldb.collectors.nsg import _candidates
 from schooldb.collectors.private_official import _official_payload
@@ -529,6 +530,21 @@ def test_nsg_matching_uses_canonical_names_not_short_aliases():
     candidates = dict(_candidates(db))
     assert candidates["river valley primary school"] == institution_id
     assert "river valley" not in candidates
+
+
+def test_cca_rows_keep_grouping_and_name_in_the_right_columns():
+    swapped = {"cca_grouping_desc": "BADMINTON", "cca_generic_name": "PHYSICAL SPORTS"}
+    assert _cca_grouping_and_name(swapped) == ("PHYSICAL SPORTS", "BADMINTON")
+    correct = {"cca_grouping_desc": "UNIFORMED GROUPS", "cca_generic_name": "SCOUTS"}
+    assert _cca_grouping_and_name(correct) == ("UNIFORMED GROUPS", "SCOUTS")
+
+
+def test_source_alias_does_not_cross_school_levels():
+    db, _ = database("sgschooling")
+    primary_id = db.institution("Admiralty", "primary", "sgschooling")
+    secondary_id = db.institution("Admiralty Secondary School", "secondary", "moe")
+    assert db.institution("Admiralty", "secondary", "sgschooling") == secondary_id
+    assert db.institution("Admiralty", "primary", "sgschooling") == primary_id
 
 
 def test_p1_collector_parses_phases_and_ballot_detail():

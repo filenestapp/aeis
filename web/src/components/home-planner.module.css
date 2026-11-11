@@ -66,7 +66,8 @@
 .tableRow strong { overflow: hidden; color: var(--text); font-size: .79rem; text-overflow: ellipsis; white-space: nowrap; }
 .tableRow small, .tableRow > span { color: var(--muted); font-size: .68rem; }
 .typeTag, .referenceTag { display: inline-flex; width: fit-content; padding: 4px 7px; border: 1px solid #d9e5ed; border-radius: 5px; color: #356b9a !important; background: #f1f7fb; }
-.referenceTag { border-color: #ebdfcc; color: #8c6e3b !important; background: #fff9ef; }
+.referenceTag { flex-direction: column; gap: 1px; border-color: #ebdfcc; color: #8c6e3b !important; background: #fff9ef; white-space: nowrap; }
+.referenceTag small { color: #a88d5e; font-size: .62rem; }
 .rowActions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .rowActions a { color: var(--jade); font-size: .7rem; font-weight: 750; white-space: nowrap; }
 .rowActions button { padding: 6px 10px; border: 1px solid var(--jade); border-radius: 6px; color: var(--jade); background: transparent; font-size: .69rem; font-weight: 750; cursor: pointer; white-space: nowrap; }

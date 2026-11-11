@@ -19,8 +19,8 @@ export type SchoolDirectoryContent = {
     queryMatch: (query: string) => string;
     noSignIn: string;
     publicRecord: string;
-    reference: (value: number) => string;
     referenceUnavailable: string;
+    p1Reference: string;
     pending: string;
     facts: { historicalReference: string; location: string; pathway: string; details: string; integratedProgramme: string; sap: string };
     viewDetails: string;

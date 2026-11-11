@@ -7,6 +7,8 @@ import { OneMapPanel } from "@/components/one-map-loader";
 import { PublicSchoolProfile } from "@/components/public-school-profile";
 import { SchoolDataExplorer } from "@/components/school-data-explorer";
 import { getSchool } from "@/lib/api";
+import { cutoffSummaryNote, cutoffSummaryRanges, cutoffSummaryScale } from "@/lib/cutoff-summary";
+import { schoolLabel } from "@/lib/school-labels";
 import { getRequestLocale } from "@/lib/request-locale";
 import { buildP1OverviewAssessment } from "@/lib/p1-overview-assessment";
 import { buildSecondaryCutoffAssessment } from "@/lib/secondary-cutoff-assessment";
@@ -123,10 +125,10 @@ export default async function SchoolPage({ params }: Props) {
   const latestEvent = latestYear(nsgEvents.flatMap((row) => row.eventYear ? [row.eventYear] : []));
   const facts: Fact[] = [
     ["教育阶段", stage], ["MOE School Code", school.moeSchoolCode], ["地区", school.planningArea], ["分区", school.zone],
-    ["学校类型", school.ownershipType], ["招生性别", school.gender], ["上课时段", school.session], ["地址", school.address],
+    ["学校类型", schoolLabel(locale, "ownership", school.ownershipType)], ["招生性别", schoolLabel(locale, "gender", school.gender)], ["上课时段", schoolLabel(locale, "session", school.session)], ["地址", school.address],
     ["邮编", school.postalCode], ["电话", school.phone], ["电邮", school.email], ["官网", school.website],
     ["SAP", yesNo(school.sap)], ["Autonomous", yesNo(school.autonomous)], ["Gifted Education", yesNo(school.gifted)],
-    ["Integrated Programme", yesNo(school.integratedProgramme)], ["纬度", school.latitude], ["经度", school.longitude],
+    ["Integrated Programme", yesNo(school.integratedProgramme)],
   ].filter(([, item]) => item !== undefined && item !== "") as Fact[];
   const mapMarkers = school.latitude !== undefined && school.longitude !== undefined && school.latitude >= 1.1 && school.latitude <= 1.5 && school.longitude >= 103.5 && school.longitude <= 104.2
     ? [{ id: String(school.id), latitude: school.latitude, longitude: school.longitude, title: school.name, level: school.level, subtitle: [school.address, school.postalCode].filter(Boolean).join(" · ") }]
@@ -160,7 +162,7 @@ export default async function SchoolPage({ params }: Props) {
         <div>
           <p className="eyebrow">PUBLIC SCHOOL PROFILE</p>
           <h1>{school.name}</h1>
-          <p className={styles.identitySubline}>{stage} · {school.ownershipType || "学校类型待补充"} · {school.gender || "招生性别待补充"}</p>
+          <p className={styles.identitySubline}>{[stage, schoolLabel(locale, "ownership", school.ownershipType), schoolLabel(locale, "gender", school.gender)].filter(Boolean).join(" · ")}</p>
           <div className={styles.chipList}>
             {school.planningArea && <span><MapPin size={15} weight="duotone" />{school.planningArea}</span>}
             {school.sap && <span>SAP</span>}
@@ -185,9 +187,9 @@ export default async function SchoolPage({ params }: Props) {
         <div className={styles.sectionTitle}><div><p className="eyebrow">START HERE</p><h2>先看这所学校的公开轮廓</h2></div><GraduationCap size={25} weight="duotone" /></div>
         <p className={styles.lead}>先从阶段、位置、课程与历年参考建立基本判断；需要把这些信息和孩子的目标、成绩、通勤条件放在一起时，再创建家庭档案。</p>
         <div className={styles.signalGrid}>
-          <div><span>教育阶段</span><strong>{stage}</strong><small>{school.gender || "招生性别待补充"}</small></div>
+          <div><span>教育阶段</span><strong>{stage}</strong><small>{schoolLabel(locale, "gender", school.gender) || "招生性别待补充"}</small></div>
           <div><span>位置</span><strong>{school.planningArea || "待确认"}</strong><small>{school.postalCode ? `邮编 ${school.postalCode}` : "地区资料待补充"}</small></div>
-          <div><span>{school.level === "primary" ? "P1 入学评估" : "历年参考"}</span><strong>{school.latestCutoff !== undefined ? school.latestCutoff : cutoffSummary || (p1Summary ? <Link href="/guides/p1-registration">{p1Summary}</Link> : p1Registration.length ? "近3年数据不足" : "暂未整理")}</strong><small>{school.latestCutoffYear ? `最新 ${school.latestCutoffYear}` : secondaryCutoffAssessment?.forecast ? schoolCutoffContent.forecastHint(secondaryCutoffAssessment.nextYear, secondaryCutoffAssessment.comparableYears[0], secondaryCutoffAssessment.comparableYears.at(-1)) : p1Assessment ? `${p1Assessment.comparableYears} 个可比年份 · P1 专题` : p1Registration.length ? "近3年评估资料不足" : "录取参考区间"}</small></div>
+          <div><span>{school.level === "primary" ? "P1 入学评估" : "历年参考"}</span><strong title={school.cutoffSummary ? cutoffSummaryNote(locale) : undefined}>{school.cutoffSummary ? cutoffSummaryRanges(school.cutoffSummary) : cutoffSummary || (p1Summary ? <Link href="/guides/p1-registration">{p1Summary}</Link> : p1Registration.length ? "近3年数据不足" : "暂未整理")}</strong><small>{school.cutoffSummary ? `${cutoffSummaryScale(school.cutoffSummary)} · 一般入学最低–最高分` : secondaryCutoffAssessment?.forecast ? schoolCutoffContent.forecastHint(secondaryCutoffAssessment.nextYear, secondaryCutoffAssessment.comparableYears[0], secondaryCutoffAssessment.comparableYears.at(-1)) : p1Assessment ? `${p1Assessment.comparableYears} 个可比年份 · P1 专题` : p1Registration.length ? "近3年评估资料不足" : "录取参考区间"}</small></div>
           <div><span>公开记录</span><strong>{dataCount}</strong><small>可按年份与类别筛选</small></div>
         </div>
       </article>

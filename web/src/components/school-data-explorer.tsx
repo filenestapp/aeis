@@ -5,6 +5,7 @@ import type { CCAOutcome, CCARanking, CurrentCCA, Cutoff, InstitutionStatistic, 
 import { schoolContent } from "@/lib/school-content.zh-SG";
 import { SchoolP1Insights } from "@/components/school-p1-insights";
 import { SchoolSecondaryCutoffInsights } from "@/components/school-secondary-cutoff-insights";
+import { schoolLabel } from "@/lib/school-labels";
 import styles from "./school-data-explorer.module.css";
 
 type Props = {
@@ -20,7 +21,6 @@ type Props = {
 };
 
 const unique = <T,>(values: T[]) => [...new Set(values.filter((value) => value !== "" && value !== undefined && value !== null))];
-const label = (value: string) => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 const number = (value?: number) => value === undefined ? "—" : value.toLocaleString();
 
 function Empty({ children }: { children: React.ReactNode }) {
@@ -82,7 +82,7 @@ export function SchoolDataExplorer({ cutoffs, p1Registration, ccaOutcomes, ccaRa
     {(programmes.length > 0 || currentCCAs.length > 0) && <section id="learning" className={styles.section}>
       <div className={styles.sectionHeading}><div><p className="eyebrow">Learning & co-curricular</p><h2>课程与当前 CCA</h2><p>按类别缩小范围，快速了解学校现有的课内外选择。</p></div><span className={styles.count}>{programmes.length + currentCCAs.length} 项</span></div>
       {programmes.length > 0 && <div className={styles.programmes}>{programmes.map((row, index) => <div className={styles.programme} key={`${row.category}-${row.title}-${index}`}><span>{row.category.toUpperCase()}</span><h3>{row.title}</h3><p>{row.domain || "特色课程"} · {row.dataYear}</p></div>)}</div>}
-      {currentCCAs.length > 0 && <><div className={styles.filters}><label>CCA 类别<select value={ccaGroup} onChange={(event) => setCcaGroup(event.target.value)}><option value="all">全部类别</option>{ccaGroups.map((group) => <option key={group}>{label(group)}</option>)}</select></label><span>{visibleCCAs.length} 项</span></div><div className={styles.ccaGrid}>{visibleCCAs.map((row, index) => <div className={styles.ccaCard} key={`${row.grouping}-${row.genericName}-${index}`}><span>{label(row.grouping || "其他")}</span><strong>{row.customizedName || row.genericName}</strong>{row.customizedName && row.customizedName !== row.genericName && <small>{row.genericName}</small>}</div>)}</div></>}
+      {currentCCAs.length > 0 && <><div className={styles.filters}><label>CCA 类别<select value={ccaGroup} onChange={(event) => setCcaGroup(event.target.value)}><option value="all">全部类别</option>{ccaGroups.map((group) => <option key={group} value={group}>{schoolLabel("zh-SG", "ccaGroup", group)}</option>)}</select></label><span>{visibleCCAs.length} 项</span></div><div className={styles.ccaGrid}>{visibleCCAs.map((row, index) => <div className={styles.ccaCard} key={`${row.grouping}-${row.genericName}-${index}`}><span>{schoolLabel("zh-SG", "ccaGroup", row.grouping) || "其他"}</span><strong>{row.customizedName || row.genericName}</strong>{row.customizedName && row.customizedName !== row.genericName && <small>{row.genericName}</small>}</div>)}</div></>}
     </section>}
 
     {(ccaOutcomes.length > 0 || ccaRankings.length > 0) && <section id="achievements" className={styles.section}>

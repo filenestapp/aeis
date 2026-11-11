@@ -6,6 +6,8 @@ import { ArrowRight, BookOpen, Buildings, CalendarBlank, ChartLineUp, CheckCircl
 import { type FormEvent, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import type { School } from "@/lib/api";
+import { cutoffSummaryLines, cutoffSummaryScale, formatCutoffSummary } from "@/lib/cutoff-summary";
+import { schoolLabel } from "@/lib/school-labels";
 import { getHomePlannerContent, type StageId, type TaskId } from "@/lib/home-planner-content";
 import { localizedPath } from "@/lib/locale";
 import styles from "./home-planner.module.css";
@@ -48,7 +50,7 @@ function inferTask(question: string, content: ReturnType<typeof getHomePlannerCo
   return "find";
 }
 
-export function HomePlanner({ schoolsByStage, schoolTotalsByStage }: { schoolsByStage: Record<string, School[]>; schoolTotalsByStage: Record<string, number> }) {
+export function HomePlanner({ schoolsByStage, schoolTotalsByStage, dataUpdatedAt }: { schoolsByStage: Record<string, School[]>; schoolTotalsByStage: Record<string, number>; dataUpdatedAt?: string }) {
   const locale = useLocale();
   const content = getHomePlannerContent(locale);
   const [stage, setStage] = useState<StageId>("secondary");
@@ -65,7 +67,6 @@ export function HomePlanner({ schoolsByStage, schoolTotalsByStage }: { schoolsBy
   const answer = content.answers[task];
   const schools = schoolsByStage[stage] ?? [];
   const schoolTotal = schoolTotalsByStage[stage] || schools.length;
-  const previewStats = stage === "secondary" ? { all: schoolTotal || 320, boys: 78, girls: 68, mixed: 174 } : { all: schoolTotal, boys: undefined, girls: undefined, mixed: undefined };
   const schoolsHref = localizedPath(locale, `/schools?level=${stage}`);
   const compareHref = localizedPath(locale, compareSlugs.length > 0 ? `/compare?${compareSlugs.map((slug) => `school=${encodeURIComponent(slug)}`).join("&")}` : "/compare");
 
@@ -100,7 +101,7 @@ export function HomePlanner({ schoolsByStage, schoolTotalsByStage }: { schoolsBy
       <div className={styles.heroContent}>
         <h1 id="home-hero-title"><span>{content.hero.titleAccent}</span><br />{content.hero.title}</h1>
         <p className={styles.heroIntro}>{content.hero.description}</p>
-        <p className={styles.update}><CalendarBlank size={15} />{content.hero.updated}</p>
+        {dataUpdatedAt && <p className={styles.update}><CalendarBlank size={15} />{content.hero.updated(dataUpdatedAt)}</p>}
         <div className={styles.questionBox}>
           <form className={styles.questionBar} onSubmit={submitQuestion} role="search">
             <MagnifyingGlass size={28} weight="bold" aria-hidden="true" />
@@ -131,10 +132,10 @@ export function HomePlanner({ schoolsByStage, schoolTotalsByStage }: { schoolsBy
           <div className={styles.journeyLine}>{stages.map((item, index) => { const Icon = item.icon; return <button type="button" key={item.id} className={stage === item.id ? styles.stageActive : styles.stage} aria-label={`${item.name} ${item.detail}`} aria-pressed={stage === item.id} onClick={() => selectStage(item.id)}><span className={styles.stageIcon}><Icon size={25} weight="duotone" /></span>{stage === item.id && <em>{content.journey.current}</em>}<strong>{item.name}</strong><small>{item.detail}</small>{index < stages.length - 1 && <i aria-hidden="true" />}</button>; })}</div>
           <section className={styles.preview} aria-labelledby="preview-title">
             <div className={styles.previewHeading}><div><h2 id="preview-title">{content.preview.heading(currentStage.name, currentStage.detail)}</h2><p>{content.preview.description}</p></div><Link href={schoolsHref}>{content.preview.moreSchools} <ArrowRight size={16} /></Link></div>
-            <div className={styles.previewTabs} role="tablist" aria-label={content.preview.typeLabel}><span className={styles.tabActive}>{content.preview.tabs.all} {previewStats.all}</span><span>{content.preview.tabs.boys} {previewStats.boys ?? ""}</span><span>{content.preview.tabs.girls} {previewStats.girls ?? ""}</span><span>{content.preview.tabs.mixed} {previewStats.mixed ?? ""}</span></div>
+            {schoolTotal > 0 && <div className={styles.previewTabs}><span className={styles.tabActive}>{content.preview.total(schoolTotal)}</span></div>}
             <div className={styles.schoolTable} role="table" aria-label={content.preview.tableLabel}>
               <div className={styles.tableHeader} role="row">{content.preview.columns.map((column) => <span key={column}>{column}</span>)}</div>
-              {schools.slice(0, 3).map((school) => <div className={styles.tableRow} role="row" key={school.slug}><div><strong>{school.name}</strong><small>{school.level}</small></div><span className={styles.typeTag}>{genderLabel(school, content)}</span><span>{school.planningArea || school.postalCode || content.preview.pending}</span><span className={styles.referenceTag}>{school.latestCutoff ? content.preview.reference(school.latestCutoff) : content.preview.referenceUnavailable}</span><div className={styles.rowActions}><Link href={localizedPath(locale, `/schools/${school.slug}`)}>{content.preview.school}</Link><button type="button" className={compareSlugs.includes(school.slug) ? styles.compareActive : ""} aria-pressed={compareSlugs.includes(school.slug)} onClick={() => toggleCompare(school.slug)}>{compareSlugs.includes(school.slug) ? content.preview.compared : content.preview.compare}</button></div></div>)}
+              {schools.slice(0, 3).map((school) => <div className={styles.tableRow} role="row" key={school.slug}><div><strong>{school.name}</strong><small>{schoolLabel(locale, "level", school.level)}</small></div><span className={styles.typeTag}>{genderLabel(school, content)}</span><span>{school.planningArea || school.postalCode || content.preview.pending}</span>{school.cutoffSummary ? <span className={styles.referenceTag} title={formatCutoffSummary(school.cutoffSummary)}><small>{cutoffSummaryScale(school.cutoffSummary)}</small>{cutoffSummaryLines(school.cutoffSummary).map((line) => <span key={line}>{line}</span>)}</span> : <span>{content.preview.referenceUnavailable}</span>}<div className={styles.rowActions}><Link href={localizedPath(locale, `/schools/${school.slug}`)}>{content.preview.school}</Link><button type="button" className={compareSlugs.includes(school.slug) ? styles.compareActive : ""} aria-pressed={compareSlugs.includes(school.slug)} onClick={() => toggleCompare(school.slug)}>{compareSlugs.includes(school.slug) ? content.preview.compared : content.preview.compare}</button></div></div>)}
               {!schools.length && <p className={styles.noData}>{content.preview.noData}</p>}
             </div>
             <div className={styles.previewFooter}><span>{content.preview.disclaimer}</span>{compareSlugs.length > 0 && <Link href={compareHref}>{content.preview.compareSelected(compareSlugs.length)} <ArrowRight size={15} /></Link>}</div>
