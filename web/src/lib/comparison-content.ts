@@ -49,7 +49,12 @@ export type ComparisonContent = {
     recordCount: (count: number, year: number | string) => string;
     itemCount: (count: number) => string;
     yearsCount: (count: number) => string;
+    groups: { admission: string; location: string; profile: string; programmes: string };
     rows: {
+      address: string;
+      session: string;
+      highlights: string;
+      standardCurriculum: string;
       educationStage: string;
       area: string;
       schoolType: string;

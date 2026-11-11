@@ -7,10 +7,10 @@ export const schoolDirectoryContent = {
   },
   breadcrumb: { home: "首页", schools: "找学校" },
   hero: { title: "找到适合孩子下一站的学校", description: "从阶段、距离和学校特色开始，公开查看学校资料，再决定要不要建立家庭升学规划。", compare: "先比较 2–3 所学校" },
-  map: { summary: "按地图查看当前结果", coordinates: (count: number) => `${count} 所学校有坐标` },
+  map: { summary: "按地图查看当前结果", coordinates: (count: number) => `本页 ${count} 所学校在地图上`, viewLabel: "查看方式", list: "列表", map: "地图", empty: "本页学校暂无坐标，可切回列表查看。" },
   levels: { primary: "小学", secondary: "中学", jc: "JC", polytechnic: "Poly", university: "大学", mixed: "混合学段", ite: "ITE", arts: "艺术学校", private: "私立 / 培训" },
   filters: [{ value: "", label: "全部阶段" }, { value: "primary", label: "小学" }, { value: "secondary", label: "中学" }, { value: "jc", label: "JC" }, { value: "polytechnic", label: "Poly" }, { value: "university", label: "大学" }, { value: "private", label: "私立 / 培训" }],
-  search: { eyebrow: "PUBLIC SCHOOL FINDER", title: "先说你在意什么，再缩小选择", description: "公开查看学校资料、历年参考和路径信息；需要保存或结合孩子情况分析时，再创建家庭档案。", label: "搜索学校、地区或关键字", placeholder: "例如 Ai Tong、Bishan、女子学校", submit: "开始查找", stageLabel: "教育阶段" },
+  search: { eyebrow: "PUBLIC SCHOOL FINDER", title: "先说你在意什么，再缩小选择", description: "公开查看学校资料、历年参考和路径信息；需要保存或结合孩子情况分析时，再创建家庭档案。", label: "搜索学校、地区或关键字", placeholder: "学校名称或地区，例如 Ai Tong、Bishan", submit: "开始查找", stageLabel: "教育阶段" },
   results: {
     eyebrow: "公开学校目录",
     allSchools: "MOE 及公立院校",

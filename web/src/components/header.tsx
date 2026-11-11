@@ -15,7 +15,7 @@ function AccountControl({ context }: { context?: CurrentContext }) {
   const locale = useLocale();
   const content = getSiteContent(locale);
   const [signingOut, setSigningOut] = useState(false);
-  if (!context) return <Link className="header-cta" href={localizedPath(locale, "/login?next=%2Fplan")}>{content.browseSchools}</Link>;
+  if (!context) return <Link className="header-cta" href={localizedPath(locale, "/login?next=%2Fplan")}><span className="header-cta-full">{content.browseSchools}</span><span className="header-cta-short">{content.startPlanning}</span></Link>;
   const initial = context.user.email.slice(0, 1).toUpperCase();
   async function signOut() {
     if (signingOut) return;

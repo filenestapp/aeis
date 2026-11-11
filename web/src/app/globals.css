@@ -55,6 +55,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .site-nav a.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--jade); }
 .nav-toggle { display: none; border: 0; background: transparent; color: var(--ink); }
 .header-cta { min-height: 42px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--orange); border-radius: var(--radius-xs); color: #fff; background: var(--orange); font-weight: 750; white-space: nowrap; transition: background var(--motion-standard), transform var(--motion-standard); }
+.header-cta-short { display: none; }
 .header-cta:hover { background: var(--orange-deep); transform: translateY(-1px); }
 .header-language { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: var(--jade); }
 .header-language:hover { background: var(--jade-soft); }
@@ -103,6 +104,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .ui-field:focus { border-color: var(--jade); box-shadow: var(--focus-ring); outline: 0; }
 
 @media (max-width: 1320px) {
+  .brand-tagline { display: none; }
+  .header-inner { gap: 16px; }
+  .site-nav { gap: 18px; font-size: .84rem; }
+}
+@media (max-width: 1080px) {
   .header-inner { height: 72px; gap: 12px; position: relative; }
   .brand-copy { max-width: min(52vw, 560px); }
   .nav-toggle { display: grid; flex: none; place-items: center; margin-left: auto; padding: 8px; cursor: pointer; }
@@ -114,7 +120,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 @media (max-width: 760px) {
   .container { width: min(calc(100% - 28px), var(--max)); }
-  .header-inner { width: min(calc(100% - 28px), var(--max)); height: 66px; gap: 4px; }.brand { flex: 1 1 auto; gap: 8px; }.brand img { width: 38px; height: 38px; border-radius: 10px; }.brand-copy { max-width: none; }.brand strong { min-width: 0; font-size: 1.05rem; }.brand-tagline, .header-cta { display: none; }.header-language { width: 40px; height: 40px; }.header-account-label { display: none; }.header-account summary { padding: 4px; }.site-nav { top: 66px; padding: 8px 14px 14px; }
+  .header-inner { width: min(calc(100% - 28px), var(--max)); height: 66px; gap: 4px; }.brand { flex: 1 1 auto; gap: 8px; }.brand img { width: 38px; height: 38px; border-radius: 10px; }.brand-copy { max-width: none; }.brand strong { min-width: 0; font-size: 1.05rem; }.brand-tagline, .header-cta { min-height: 36px; padding: 0 11px; font-size: .8rem; } .header-cta-full { display: none; } .header-cta-short { display: inline; }.header-language { width: 40px; height: 40px; }.header-account-label { display: none; }.header-account summary { padding: 4px; }.site-nav { top: 66px; padding: 8px 14px 14px; }
   .footer-grid { grid-template-columns: 1fr; gap: 28px; }.page-hero { padding-top: 25px; }
 }
 

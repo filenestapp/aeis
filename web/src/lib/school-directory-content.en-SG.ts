@@ -7,10 +7,10 @@ export const schoolDirectoryContent = {
   },
   breadcrumb: { home: "Home", schools: "Find schools" },
   hero: { title: "Find schools for your child's next step", description: "Start with stage, distance, and school characteristics. Explore public school records before deciding whether to create a family education plan.", compare: "Compare two or three schools" },
-  map: { summary: "View current results on a map", coordinates: (count: number) => `${count} school${count === 1 ? "" : "s"} with coordinates` },
+  map: { summary: "View current results on a map", coordinates: (count: number) => `${count} school${count === 1 ? "" : "s"} on this page shown on the map`, viewLabel: "View", list: "List", map: "Map", empty: "No school on this page has coordinates yet. Switch back to the list." },
   levels: { primary: "Primary school", secondary: "Secondary school", jc: "Junior college", polytechnic: "Polytechnic", university: "University", mixed: "Multiple levels", ite: "ITE", arts: "Arts school", private: "Private / training" },
   filters: [{ value: "", label: "All stages" }, { value: "primary", label: "Primary school" }, { value: "secondary", label: "Secondary school" }, { value: "jc", label: "Junior college" }, { value: "polytechnic", label: "Polytechnic" }, { value: "university", label: "University" }, { value: "private", label: "Private / training" }],
-  search: { eyebrow: "PUBLIC SCHOOL FINDER", title: "Start with what matters to your family", description: "Browse public school details, historical references, and pathway information. Create a family profile only when you want to save choices or analyse them for your child.", label: "Search by school, area, or keyword", placeholder: "For example: Ai Tong, Bishan, girls' school", submit: "Search", stageLabel: "Education stage" },
+  search: { eyebrow: "PUBLIC SCHOOL FINDER", title: "Start with what matters to your family", description: "Browse public school details, historical references, and pathway information. Create a family profile only when you want to save choices or analyse them for your child.", label: "Search by school, area, or keyword", placeholder: "School name or area, e.g. Ai Tong, Bishan", submit: "Search", stageLabel: "Education stage" },
   results: {
     eyebrow: "PUBLIC SCHOOL DIRECTORY",
     allSchools: "MOE and public schools",

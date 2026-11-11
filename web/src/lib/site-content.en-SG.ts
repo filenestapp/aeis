@@ -14,6 +14,7 @@ export const siteContent = {
   openMenu: "Open navigation",
   closeMenu: "Close navigation",
   browseSchools: "Sign in / Start planning",
+  startPlanning: "Start",
   accountMenu: "Account menu",
   myPlan: "My plan",
   openPlan: "Open education plan",

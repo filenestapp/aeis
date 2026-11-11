@@ -375,7 +375,7 @@ func (a *API) health(w http.ResponseWriter, r *http.Request) {
 // history are leftovers from other sources (competition teams, merged-school
 // labels). With no stage or search, private and training centres are left out
 // so the default list is MOE schools; picking "private" or searching by name
-// still finds them. A search also matches source aliases and hidden alias
+// still finds them. A search also matches the planning area, source aliases and hidden alias
 // rows ("ACS (BR)"), returning the main school. $1 is the level, $2 the
 // search text.
 const directoryFilter = `NOT COALESCE(p.extra_json ? 'profileAliasOf', false)
@@ -386,6 +386,7 @@ const directoryFilter = `NOT COALESCE(p.extra_json ? 'profileAliasOf', false)
 		       OR EXISTS (SELECT 1 FROM p1_registration r WHERE r.institution_id = i.id))
 		  AND (i.level = $1 OR ($1 = '' AND ($2 <> '' OR i.level <> 'private')))
 		  AND ($2 = '' OR i.canonical_name ILIKE '%' || $2 || '%' OR similarity(i.canonical_name, $2) > 0.25
+		       OR p.planning_area ILIKE '%' || $2 || '%'
 		       OR EXISTS (SELECT 1 FROM institution_aliases a
 		                  WHERE a.institution_id = i.id AND a.alias ILIKE '%' || $2 || '%')
 		       OR EXISTS (SELECT 1 FROM institutions ai

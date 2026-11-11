@@ -14,6 +14,7 @@ export const siteContent = {
   openMenu: "打开导航",
   closeMenu: "关闭导航",
   browseSchools: "登录 / 开始规划",
+  startPlanning: "开始规划",
   accountMenu: "账户菜单",
   myPlan: "我的规划",
   openPlan: "进入升学规划",

@@ -1,10 +1,6 @@
-.hero { display: flex; align-items: end; justify-content: space-between; gap: 30px; padding: 36px 0 30px; }
-.hero h1 { max-width: 900px; margin: 0 0 14px; color: var(--ink); font: 700 clamp(2.35rem, 5vw, 4.25rem)/1.12 "Noto Serif SC", "Songti SC", serif; text-wrap: balance; }
+.hero { display: flex; align-items: end; justify-content: space-between; gap: 30px; padding: 26px 0 22px; }
+.hero h1 { max-width: 900px; margin: 0 0 14px; color: var(--ink); font: 700 clamp(2rem, 4vw, 3.2rem)/1.15 "Noto Serif SC", "Songti SC", serif; text-wrap: balance; }
 .hero p:not(.eyebrow) { max-width: 700px; margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.8; }
 .heroLink { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; padding: 12px 15px; border: 1px solid #bad0c2; border-radius: 9px; color: var(--jade); background: var(--paper); font-size: .8rem; font-weight: 800; }
 .heroLink:hover { border-color: var(--orange); color: var(--orange); }
-.mapDisclosure { margin-top: 36px; border-top: 1px solid var(--line); }
-.mapDisclosure summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; color: var(--jade); font-size: .9rem; font-weight: 800; cursor: pointer; }
-.mapDisclosure summary span { color: var(--muted); font-size: .75rem; font-weight: 600; }
-.mapDisclosure[open] summary { padding-bottom: 12px; }
-@media (max-width: 720px) { .hero { display: grid; gap: 19px; padding-top: 25px; } .hero h1 { font-size: clamp(2.15rem, 12vw, 3rem); } .hero p:not(.eyebrow) { font-size: .94rem; } .heroLink { justify-self: start; } }
+@media (max-width: 720px) { .hero { display: grid; gap: 12px; padding: 16px 0 14px; } .hero h1 { margin-bottom: 0; font-size: clamp(1.8rem, 9vw, 2.3rem); } .hero p:not(.eyebrow), .heroLink { display: none; } }

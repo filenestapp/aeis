@@ -6,7 +6,7 @@ export type SchoolDirectoryContent = {
   metadata: { title: string; description: string };
   breadcrumb: { home: string; schools: string };
   hero: { title: string; description: string; compare: string };
-  map: { summary: string; coordinates: (count: number) => string };
+  map: { summary: string; coordinates: (count: number) => string; viewLabel: string; list: string; map: string; empty: string };
   levels: Record<string, string>;
   filters: Array<{ value: string; label: string }>;
   search: { eyebrow: string; title: string; description: string; label: string; placeholder: string; submit: string; stageLabel: string };

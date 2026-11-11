@@ -6,6 +6,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import type { SchoolDetail } from "@/lib/api";
+import { cutoffSummaryLines, cutoffSummaryNote, cutoffSummaryScale } from "@/lib/cutoff-summary";
+import { schoolLabel } from "@/lib/school-labels";
 import { getComparisonContent, type ComparisonContent } from "@/lib/comparison-content";
 import { localizedPath } from "@/lib/locale";
 import { SaveComparisonButton } from "@/components/save-comparison-button";
@@ -23,10 +25,6 @@ function latestYear(values: Array<number | string>) {
   return [...values].sort((a, b) => Number(b) - Number(a))[0];
 }
 
-function latestCutoff(school: SchoolDetail) {
-  return [...school.cutoffs].sort((a, b) => b.academicYear.localeCompare(a.academicYear))[0];
-}
-
 function row(label: string, values: ReactNode[], activeIndex: number) {
   return <div className={styles.row} key={label}><div className={styles.rowLabel}>{label}</div>{values.map((value, index) => <div className={`${styles.value} ${index !== activeIndex ? styles.mobileHidden : ""}`} key={`${label}-${index}`}>{value}</div>)}</div>;
 }
@@ -40,24 +38,46 @@ export function SchoolComparison({ schools }: Readonly<{ schools: SchoolDetail[]
 
   const columns = schools.map((school) => school.data);
   const compareStyle = { "--compare-count": schools.length } as CSSProperties;
-  const cutoffValues = schools.map((school) => {
-    const cutoff = latestCutoff(school);
-    return cutoff ? `${cutoff.scoreSystem} ${cutoff.rawValue || `${cutoff.scoreLow ?? content.comparison.unavailable} – ${cutoff.scoreHigh ?? content.comparison.unavailable}`} · ${cutoff.academicYear}` : content.comparison.cutoff.unavailable;
-  });
-  const rows: Array<[string, ReactNode[]]> = [
-    [content.comparison.rows.educationStage, columns.map((school) => content.levels[school.level] ?? school.level)],
-    [content.comparison.rows.area, columns.map((school) => display(school.planningArea, content))],
-    [content.comparison.rows.schoolType, columns.map((school) => display(school.ownershipType, content))],
-    [content.comparison.rows.gender, columns.map((school) => display(school.gender, content))],
-    [content.comparison.rows.postalCode, columns.map((school) => display(school.postalCode, content))],
-    [content.comparison.rows.sap, columns.map((school) => display(school.sap, content))],
-    [content.comparison.rows.autonomous, columns.map((school) => display(school.autonomous, content))],
-    [content.comparison.rows.integratedProgramme, columns.map((school) => display(school.integratedProgramme, content))],
-    [content.comparison.rows.latestAdmissionReference, cutoffValues],
-    [content.comparison.rows.p1Records, schools.map((school) => school.p1Registration.length ? content.comparison.recordCount(school.p1Registration.length, latestYear(school.p1Registration.map((item) => item.year)) ?? "") : content.comparison.unavailable)],
-    [content.comparison.rows.ccaRankingRecords, schools.map((school) => school.ccaRankings.length ? content.comparison.recordCount(school.ccaRankings.length, latestYear(school.ccaRankings.map((item) => item.rankingYear)) ?? "") : content.comparison.unavailable)],
-    [content.comparison.rows.currentCca, schools.map((school) => school.currentCCAs.length ? content.comparison.itemCount(school.currentCCAs.length) : content.comparison.unavailable)],
-    [content.comparison.rows.pslePerformance, schools.map((school) => school.performanceInsights.length ? content.comparison.yearsCount(school.performanceInsights.length) : content.comparison.unavailable)],
+  const cutoffValues = schools.map((school) => school.data.cutoffSummary
+    ? <span key={school.data.slug} className={styles.cutoffLines} title={cutoffSummaryNote(locale)}><small>{cutoffSummaryScale(school.data.cutoffSummary)}</small>{cutoffSummaryLines(school.data.cutoffSummary).map((line) => <span key={line}>{line}</span>)}</span>
+    : content.comparison.cutoff.unavailable);
+  const highlights = (school: SchoolDetail) => {
+    const items = [
+      school.data.integratedProgramme && content.comparison.rows.integratedProgramme,
+      school.data.sap && content.comparison.rows.sap,
+      school.data.autonomous && content.comparison.rows.autonomous,
+      ...Array.from(new Set(school.programmes.map((item) => item.category.toUpperCase()).filter((category) => category === "ALP" || category === "LLP"))),
+    ].filter(Boolean);
+    return items.length ? items.join(" · ") : content.comparison.rows.standardCurriculum;
+  };
+  const ccaSummary = (school: SchoolDetail) => {
+    if (!school.currentCCAs.length) return content.comparison.unavailable;
+    const groups = new Map<string, number>();
+    school.currentCCAs.forEach((item) => { const key = schoolLabel(locale, "ccaGroup", item.grouping) ?? item.grouping; groups.set(key, (groups.get(key) ?? 0) + 1); });
+    return <span className={styles.cutoffLines}><strong>{content.comparison.itemCount(school.currentCCAs.length)}</strong><small>{[...groups].sort((a, b) => b[1] - a[1]).map(([group, count]) => `${group} ${count}`).join(" · ")}</small></span>;
+  };
+  const isPrimary = columns.every((school) => school.level === "primary");
+  const groups: Array<[string, Array<[string, ReactNode[]]>]> = [
+    [content.comparison.groups.admission, [
+      ...(isPrimary ? [] : [[content.comparison.rows.latestAdmissionReference, cutoffValues] as [string, ReactNode[]]]),
+      ...(schools.some((school) => school.p1Registration.length) ? [[content.comparison.rows.p1Records, schools.map((school) => school.p1Registration.length ? content.comparison.recordCount(school.p1Registration.length, latestYear(school.p1Registration.map((item) => item.year)) ?? "") : content.comparison.unavailable)] as [string, ReactNode[]]] : []),
+    ]],
+    [content.comparison.groups.location, [
+      [content.comparison.rows.area, columns.map((school) => display(school.planningArea, content))],
+      [content.comparison.rows.address, columns.map((school) => display(school.address || school.postalCode, content))],
+    ]],
+    [content.comparison.groups.profile, [
+      [content.comparison.rows.educationStage, columns.map((school) => content.levels[school.level] ?? school.level)],
+      [content.comparison.rows.schoolType, columns.map((school) => display(schoolLabel(locale, "ownership", school.ownershipType), content))],
+      [content.comparison.rows.gender, columns.map((school) => display(schoolLabel(locale, "gender", school.gender), content))],
+      [content.comparison.rows.session, columns.map((school) => display(schoolLabel(locale, "session", school.session), content))],
+    ]],
+    [content.comparison.groups.programmes, [
+      [content.comparison.rows.highlights, schools.map(highlights)],
+      [content.comparison.rows.currentCca, schools.map(ccaSummary)],
+      [content.comparison.rows.ccaRankingRecords, schools.map((school) => school.ccaRankings.length ? content.comparison.recordCount(school.ccaRankings.length, latestYear(school.ccaRankings.map((item) => item.rankingYear)) ?? "") : content.comparison.unavailable)],
+      [content.comparison.rows.pslePerformance, schools.map((school) => school.performanceInsights.length ? content.comparison.yearsCount(school.performanceInsights.length) : content.comparison.unavailable)],
+    ]],
   ];
 
   return <section className={styles.comparison} aria-labelledby="comparison-title">
@@ -66,7 +86,7 @@ export function SchoolComparison({ schools }: Readonly<{ schools: SchoolDetail[]
     <div className={styles.mobileTabs} role="tablist" aria-label={content.comparison.mobileTabsLabel}><span><SlidersHorizontal size={15} />{content.comparison.mobileTabsTitle}</span>{schools.map((school, index) => <button type="button" role="tab" aria-label={school.data.name} aria-selected={activeIndex === index} className={activeIndex === index ? styles.mobileTabActive : styles.mobileTab} onClick={() => setActiveIndex(index)} key={school.data.slug}>{content.comparison.schoolTab(index + 1)}</button>)}</div>
     <div className={styles.table} style={compareStyle}>
       <div className={`${styles.row} ${styles.schoolRow}`}><div className={styles.rowLabel}>{content.comparison.school}</div>{schools.map((school, index) => <div className={`${styles.value} ${index !== activeIndex ? styles.mobileHidden : ""}`} key={school.data.slug}><Link href={localizedPath(locale, `/schools/${school.data.slug}`)}><strong>{school.data.name}</strong><small><MapPin size={13} />{school.data.planningArea || content.comparison.locationFallback}</small><small>{content.comparison.viewDetails} <ArrowRight size={13} /></small></Link></div>)}</div>
-      {rows.map(([label, values]) => row(label, values, activeIndex))}
+      {groups.map(([title, rows]) => <div role="rowgroup" key={title}><div className={styles.groupRow}>{title}</div>{rows.map(([label, values]) => row(label, values, activeIndex))}</div>)}
     </div>
     <div className={styles.legend}><span><CheckCircle size={16} />{content.comparison.legendAvailable}</span><span><WarningCircle size={16} />{content.comparison.legendUnavailable}</span></div>
     <p className={styles.note}>{content.comparison.note}</p>

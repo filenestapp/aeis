@@ -46,7 +46,7 @@
 .metricStrip div:last-child { border-right: 0; }
 .metricStrip strong { color: var(--ink); font: 700 1.45rem/1 "Noto Serif SC", "Songti SC", serif; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 39px; align-items: start; }
-.layout article { display: grid; gap: 35px; min-width: 0; }
+.layout article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 35px; min-width: 0; }
 .profileSection, .mapSection, .dataSection { padding: 22px; scroll-margin-top: 122px; }
 .sectionHeading { margin-bottom: 17px; }
 .sectionHeading p:not(.eyebrow) { max-width: 680px; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.7; }
@@ -88,3 +88,12 @@
 @media (max-width: 920px) { .profileHero { grid-template-columns: 1fr; }.heroActions { justify-content: flex-start; }.overviewGrid { grid-template-columns: 1fr; }.layout { grid-template-columns: 1fr; }.sidebar { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }.quickNav { grid-column: 1 / -1; }.metricStrip { grid-template-columns: repeat(3, minmax(0, 1fr)); }.metricStrip div:nth-child(3) { border-right: 0; }.metricStrip div:nth-child(-n + 3) { border-bottom: 1px solid #dfe8df; } }
 @media (max-width: 760px) { .sectionTabs { top: 66px; gap: 19px; }.sidebar { grid-template-columns: 1fr; }.metricStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }.metricStrip div:nth-child(2n) { border-right: 0; }.metricStrip div:nth-child(3) { border-right: 1px solid #dfe8df; }.metricStrip div:nth-child(-n + 4) { border-bottom: 1px solid #dfe8df; }.profileSection, .mapSection, .dataSection, .overviewCard, .guideCard { padding: 17px 14px; border-radius: 14px; }.identityMark { flex-basis: 49px; width: 49px; height: 49px; border-radius: 14px; }.identityBlock { gap: 11px; }.identityBlock h1 { font-size: clamp(2rem, 10vw, 3rem); }.identitySubline { font-size: .8rem; }.primaryAction, .secondaryAction, .planAction { flex: 1 1 30%; padding-inline: 10px; }.signalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.facts { grid-template-columns: 1fr; }.facts div { grid-template-columns: 112px minmax(0, 1fr); }.sectionHeading { display: grid; gap: 9px; }.sectionCount { justify-self: start; }.mapDisclosure summary { align-items: flex-start; flex-direction: column; gap: 4px; } }
 @media (max-width: 430px) { .heroActions { display: grid; grid-template-columns: 1fr 1fr; }.planAction { grid-column: 1 / -1; }.publicSignal { padding: 11px 12px; }.publicSignal strong { font-size: .76rem; }.publicSignal span { font-size: .7rem; }.metricStrip strong { font-size: 1.25rem; }.metricStrip div { padding: 12px 11px; }.chipList { gap: 5px; }.chipList span { font-size: .68rem; }.signalGrid strong { font-size: .95rem; } }
+.foldSection { margin-top: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.foldSection > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 22px; color: var(--ink); font-size: 1.05rem; font-weight: 800; cursor: pointer; list-style: none; }
+.foldSection > summary::-webkit-details-marker { display: none; }
+.foldSection > summary span { color: var(--muted); font-size: .78rem; font-weight: 650; }
+.foldSection > summary span::after { content: " ▾"; }
+.foldSection[open] > summary span::after { content: " ▴"; }
+.foldSection > section { margin-top: 0; border: 0; box-shadow: none; }
+.signalGrid strong.cutoffLines { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.tableWrap { max-width: 100%; overflow-x: auto; }

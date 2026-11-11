@@ -17,12 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: content.metadata.title, description: content.metadata.description, alternates: localeAlternates(locale, "/schools") };
 }
 
-export default async function SchoolsPage({ searchParams }: { searchParams: Promise<{ q?: string; level?: string; page?: string }> }) {
+export default async function SchoolsPage({ searchParams }: { searchParams: Promise<{ q?: string; level?: string; page?: string; view?: string }> }) {
   const [locale, params] = await Promise.all([getRequestLocale(), searchParams]);
   const content = getSchoolDirectoryContent(locale);
   const level = params.level || "";
   const query = params.q || "";
   const page = Math.max(1, Number(params.page) || 1);
+  const view = params.view === "map" ? "map" : "list";
   const limit = 24;
   const result = await getSchoolList({ level, q: query, limit, offset: (page - 1) * limit });
   const schools = result.data;
@@ -37,10 +38,6 @@ export default async function SchoolsPage({ searchParams }: { searchParams: Prom
       <div><p className="eyebrow">SINGAPORE SCHOOL FINDER</p><h1>{content.hero.title}</h1><p>{content.hero.description}</p></div>
       <Link href={localizedPath(locale, "/compare")} className={styles.heroLink}>{content.hero.compare} <span>→</span></Link>
     </header>
-    {mapMarkers.length > 0 && <details className={styles.mapDisclosure} open>
-      <summary>{content.map.summary} <span>{content.map.coordinates(mapMarkers.length)}</span></summary>
-      <OneMapPanel markers={mapMarkers} />
-    </details>}
-    <PublicSchoolDirectory schools={schools} total={total} query={query} level={level} page={page} limit={limit} />
+    <PublicSchoolDirectory schools={schools} total={total} query={query} level={level} page={page} limit={limit} view={view} mappedCount={mapMarkers.length} mapSlot={view === "map" && mapMarkers.length > 0 ? <OneMapPanel key="school-map" markers={mapMarkers} /> : undefined} />
   </div>;
 }

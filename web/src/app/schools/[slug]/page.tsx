@@ -7,7 +7,7 @@ import { OneMapPanel } from "@/components/one-map-loader";
 import { PublicSchoolProfile } from "@/components/public-school-profile";
 import { SchoolDataExplorer } from "@/components/school-data-explorer";
 import { getSchool } from "@/lib/api";
-import { cutoffSummaryNote, cutoffSummaryRanges, cutoffSummaryScale } from "@/lib/cutoff-summary";
+import { cutoffSummaryLines, cutoffSummaryNote, cutoffSummaryScale } from "@/lib/cutoff-summary";
 import { schoolLabel } from "@/lib/school-labels";
 import { getRequestLocale } from "@/lib/request-locale";
 import { buildP1OverviewAssessment } from "@/lib/p1-overview-assessment";
@@ -114,15 +114,19 @@ export default async function SchoolPage({ params }: Props) {
   ];
   if (locale === "en-SG") return <><JsonLd data={jsonLd} /><PublicSchoolProfile detail={detail} /></>;
   const stage = levelNames[school.level] ?? school.level;
-  const dataCount = cutoffs.length + p1Registration.length + ccaOutcomes.length + ccaRankings.length + currentCCAs.length + programmes.length + nsgEvents.length + performanceInsights.length + institutionStatistics.length;
-  const latestP1 = latestYear(p1Registration.map((row) => row.year));
+  const highlights = [
+    school.integratedProgramme && "IP 直通车",
+    school.sap && "SAP 特选",
+    school.autonomous && "自主学校",
+    school.gifted && "GEP 天才班",
+    ...Array.from(new Set(programmes.map((row) => row.category.toUpperCase()).filter((category) => category === "ALP" || category === "LLP"))),
+  ].filter((item): item is string => Boolean(item));
   const p1Assessment = school.level === "primary" ? buildP1OverviewAssessment(p1Registration) : undefined;
   const p1Summary = p1Assessment ? p1RegistrationContent.overview.assessment[p1Assessment.level] : undefined;
   const secondaryCutoffAssessment = school.level === "secondary" ? buildSecondaryCutoffAssessment(cutoffs) : undefined;
   const cutoffSummary = secondaryCutoffAssessment?.forecast
     ? formatCutoffRange(secondaryCutoffAssessment.forecast, true)
     : formatCutoffRange(secondaryCutoffAssessment?.observed);
-  const latestEvent = latestYear(nsgEvents.flatMap((row) => row.eventYear ? [row.eventYear] : []));
   const facts: Fact[] = [
     ["教育阶段", stage], ["MOE School Code", school.moeSchoolCode], ["地区", school.planningArea], ["分区", school.zone],
     ["学校类型", schoolLabel(locale, "ownership", school.ownershipType)], ["招生性别", schoolLabel(locale, "gender", school.gender)], ["上课时段", schoolLabel(locale, "session", school.session)], ["地址", school.address],
@@ -184,13 +188,13 @@ export default async function SchoolPage({ params }: Props) {
 
     <section id="overview" className={styles.overviewGrid}>
       <article className={styles.overviewCard}>
-        <div className={styles.sectionTitle}><div><p className="eyebrow">START HERE</p><h2>先看这所学校的公开轮廓</h2></div><GraduationCap size={25} weight="duotone" /></div>
-        <p className={styles.lead}>先从阶段、位置、课程与历年参考建立基本判断；需要把这些信息和孩子的目标、成绩、通勤条件放在一起时，再创建家庭档案。</p>
+        <div className={styles.sectionTitle}><div><p className="eyebrow">START HERE</p><h2>做决定前先看这四项</h2></div><GraduationCap size={25} weight="duotone" /></div>
+        <p className={styles.lead}>录取分数、位置、学校性质和特色项目，是家长比较学校时最常用的四个维度。</p>
         <div className={styles.signalGrid}>
-          <div><span>教育阶段</span><strong>{stage}</strong><small>{schoolLabel(locale, "gender", school.gender) || "招生性别待补充"}</small></div>
-          <div><span>位置</span><strong>{school.planningArea || "待确认"}</strong><small>{school.postalCode ? `邮编 ${school.postalCode}` : "地区资料待补充"}</small></div>
-          <div><span>{school.level === "primary" ? "P1 入学评估" : "历年参考"}</span><strong title={school.cutoffSummary ? cutoffSummaryNote(locale) : undefined}>{school.cutoffSummary ? cutoffSummaryRanges(school.cutoffSummary) : cutoffSummary || (p1Summary ? <Link href="/guides/p1-registration">{p1Summary}</Link> : p1Registration.length ? "近3年数据不足" : "暂未整理")}</strong><small>{school.cutoffSummary ? `${cutoffSummaryScale(school.cutoffSummary)} · 一般入学最低–最高分` : secondaryCutoffAssessment?.forecast ? schoolCutoffContent.forecastHint(secondaryCutoffAssessment.nextYear, secondaryCutoffAssessment.comparableYears[0], secondaryCutoffAssessment.comparableYears.at(-1)) : p1Assessment ? `${p1Assessment.comparableYears} 个可比年份 · P1 专题` : p1Registration.length ? "近3年评估资料不足" : "录取参考区间"}</small></div>
-          <div><span>公开记录</span><strong>{dataCount}</strong><small>可按年份与类别筛选</small></div>
+          <div><span>{school.level === "primary" ? "P1 入学评估" : "录取分数"}</span><strong className={school.cutoffSummary ? styles.cutoffLines : undefined} title={school.cutoffSummary ? cutoffSummaryNote(locale) : undefined}>{school.cutoffSummary ? cutoffSummaryLines(school.cutoffSummary).map((line) => <span key={line}>{line}</span>) : cutoffSummary || (p1Summary ? <Link href="/guides/p1-registration">{p1Summary}</Link> : p1Registration.length ? "近3年数据不足" : "暂未整理")}</strong><small>{school.cutoffSummary ? `${cutoffSummaryScale(school.cutoffSummary)} · 一般入学最低–最高分` : secondaryCutoffAssessment?.forecast ? schoolCutoffContent.forecastHint(secondaryCutoffAssessment.nextYear, secondaryCutoffAssessment.comparableYears[0], secondaryCutoffAssessment.comparableYears.at(-1)) : p1Assessment ? `${p1Assessment.comparableYears} 个可比年份 · P1 专题` : p1Registration.length ? "近3年评估资料不足" : "录取参考区间"}</small></div>
+          <div><span>位置</span><strong>{school.planningArea || "待确认"}</strong><small>{school.address || (school.postalCode ? `邮编 ${school.postalCode}` : "地址待补充")}</small></div>
+          <div><span>学校性质</span><strong>{schoolLabel(locale, "ownership", school.ownershipType) || stage}</strong><small>{[schoolLabel(locale, "gender", school.gender), schoolLabel(locale, "session", school.session)].filter(Boolean).join(" · ") || stage}</small></div>
+          <div><span>特色项目</span><strong>{highlights.length ? highlights.join(" · ") : "常规课程"}</strong><small>{currentCCAs.length ? `${currentCCAs.length} 个 CCA` : "CCA 资料待补充"}</small></div>
         </div>
       </article>
       <aside className={styles.guideCard}>
@@ -200,25 +204,17 @@ export default async function SchoolPage({ params }: Props) {
       </aside>
     </section>
 
-    <section className={styles.metricStrip} aria-label="学校公开数据概览">
-      <div><span>开设科目</span><strong>{subjects.length}</strong><small>当前资料</small></div>
-      <div><span>当前 CCA</span><strong>{currentCCAs.length}</strong><small>按类别筛选</small></div>
-      <div><span>特色课程</span><strong>{programmes.length}</strong><small>课程与项目</small></div>
-      <div><span>P1 / 录取</span><strong>{p1Registration.length + cutoffs.length}</strong><small>{latestP1 ? `最近 ${latestP1}` : "历年记录"}</small></div>
-      <div><span>活动记录</span><strong>{ccaOutcomes.length + ccaRankings.length + nsgEvents.length}</strong><small>{latestEvent ? `赛事至 ${latestEvent}` : "CCA 与赛事"}</small></div>
-    </section>
-
     <div className={styles.layout}>
       <article>
-        <section id="profile" className={styles.profileSection}><div className={styles.sectionHeading}><div><p className="eyebrow">SCHOOL PROFILE</p><h2>学校概览</h2><p>这里保留已入库的学校字段，方便家长查找地址、联系方式、学校属性和课程标签。</p></div><span className={styles.sectionCount}>{countLabel(facts.length + extraFacts.length, "项资料")}</span></div><dl className={styles.facts}>{facts.map(([label, item]) => <div key={label}><dt>{label}</dt><dd>{label === "官网" && typeof item === "string" ? <a href={externalUrl(item)} target="_blank" rel="noreferrer">{item} ↗</a> : item}</dd></div>)}</dl>{extraFacts.length > 0 && <><h3>其他学校资料</h3><dl className={styles.facts}>{extraFacts.map(([label, item]) => <div key={label}><dt>{factLabel(label)}</dt><dd>{value(item)}</dd></div>)}</dl></>}</section>
-
-        {subjects.length > 0 && <section className={styles.profileSection}><div className={styles.sectionHeading}><div><p className="eyebrow">SUBJECTS</p><h2>开设科目</h2><p>完整列出当前资料中的科目，适合在比较学校时作为课程广度的入口。</p></div><span className={styles.sectionCount}>{countLabel(subjects.length, "项")}</span></div><div className={styles.tagList}>{subjects.map((subject) => <span key={subject}>{subject}</span>)}</div></section>}
-
-        {hasOfficialWebsiteSection && <section className={styles.profileSection}><div className={styles.sectionHeading}><div><p className="eyebrow">SCHOOL LINKS</p><h2>{schoolContent.officialWebsiteHeading}</h2><p>{schoolContent.officialWebsiteIntro}</p></div></div>{officialWebsiteStatusLabel && <p className={styles.officialStatus}>{officialWebsiteStatusLabel}</p>}{officialWebsiteTitle && <h3>{officialWebsiteTitle}</h3>}{officialWebsiteDescription && <p className={styles.bodyCopy}>{officialWebsiteDescription}</p>}{officialLinkGroups.map((group) => <div key={group.label}><h3>{group.label}</h3><div className={styles.officialLinks}>{group.links.map((link) => <a className={styles.officialLink} href={externalUrl(link.url)} target="_blank" rel="noreferrer" key={link.url}><strong>{link.label}</strong><span>{schoolContent.officialProgrammeSource} ↗</span></a>)}</div></div>)}</section>}
+        <section id="data" className={styles.dataSection}><div className={styles.sectionHeading}><div><p className="eyebrow">HISTORICAL DATA</p><h2>历年数据与筛选</h2><p>按年份、报名阶段、类别和项目查看已入库记录；不同学段和分数量尺不要直接横向比较。</p></div><CalendarBlank size={24} weight="duotone" /></div><SchoolDataExplorer cutoffs={cutoffs} p1Registration={p1Registration} ccaOutcomes={ccaOutcomes} ccaRankings={ccaRankings} currentCCAs={currentCCAs} programmes={programmes} nsgEvents={nsgEvents} performanceInsights={performanceInsights} institutionStatistics={institutionStatistics} /></section>
 
         <section className={styles.mapSection} aria-label="学校位置"><div className={styles.sectionHeading}><div><p className="eyebrow">LOCATION</p><h2>位置与通勤</h2><p>先确认学校位置，再把通勤时间放进家庭规划。</p></div><MapPin size={24} weight="duotone" /></div>{mapMarkers.length > 0 ? <details className={styles.mapDisclosure}><summary>打开地图与通勤工具 <span>查看路线、附近地铁与巴士</span></summary><OneMapPanel markers={mapMarkers} detail /></details> : <p className={styles.mapEmpty}>暂时没有可用坐标；可先参考地址、邮编和附近地区。</p>}</section>
 
-        <section id="data" className={styles.dataSection}><div className={styles.sectionHeading}><div><p className="eyebrow">HISTORICAL DATA</p><h2>历年数据与筛选</h2><p>按年份、报名阶段、类别和项目查看已入库记录；不同学段和分数量尺不要直接横向比较。</p></div><CalendarBlank size={24} weight="duotone" /></div><SchoolDataExplorer cutoffs={cutoffs} p1Registration={p1Registration} ccaOutcomes={ccaOutcomes} ccaRankings={ccaRankings} currentCCAs={currentCCAs} programmes={programmes} nsgEvents={nsgEvents} performanceInsights={performanceInsights} institutionStatistics={institutionStatistics} /></section>
+        {hasOfficialWebsiteSection && <section className={styles.profileSection}><div className={styles.sectionHeading}><div><p className="eyebrow">SCHOOL LINKS</p><h2>{schoolContent.officialWebsiteHeading}</h2><p>{schoolContent.officialWebsiteIntro}</p></div></div>{officialWebsiteStatusLabel && <p className={styles.officialStatus}>{officialWebsiteStatusLabel}</p>}{officialWebsiteTitle && <h3>{officialWebsiteTitle}</h3>}{officialWebsiteDescription && <p className={styles.bodyCopy}>{officialWebsiteDescription}</p>}{officialLinkGroups.map((group) => <div key={group.label}><h3>{group.label}</h3><div className={styles.officialLinks}>{group.links.map((link) => <a className={styles.officialLink} href={externalUrl(link.url)} target="_blank" rel="noreferrer" key={link.url}><strong>{link.label}</strong><span>{schoolContent.officialProgrammeSource} ↗</span></a>)}</div></div>)}</section>}
+
+        {subjects.length > 0 && <details className={styles.foldSection}><summary>开设科目 <span>{subjects.length} 项 · 展开查看</span></summary><section className={styles.profileSection}><div className={styles.sectionHeading}><div><p className="eyebrow">SUBJECTS</p><h2>开设科目</h2><p>完整列出当前资料中的科目，适合在比较学校时作为课程广度的入口。</p></div><span className={styles.sectionCount}>{countLabel(subjects.length, "项")}</span></div><div className={styles.tagList}>{subjects.map((subject) => <span key={subject}>{subject}</span>)}</div></section></details>}
+
+        <details id="profile" className={styles.foldSection}><summary>完整资料 <span>地址、联系方式、学校属性 · 展开查看</span></summary><section className={styles.profileSection}><div className={styles.sectionHeading}><div><p className="eyebrow">SCHOOL PROFILE</p><h2>学校概览</h2><p>这里保留已入库的学校字段，方便家长查找地址、联系方式、学校属性和课程标签。</p></div><span className={styles.sectionCount}>{countLabel(facts.length + extraFacts.length, "项资料")}</span></div><dl className={styles.facts}>{facts.map(([label, item]) => <div key={label}><dt>{label}</dt><dd>{label === "官网" && typeof item === "string" ? <a href={externalUrl(item)} target="_blank" rel="noreferrer">{item} ↗</a> : item}</dd></div>)}</dl>{extraFacts.length > 0 && <><h3>其他学校资料</h3><dl className={styles.facts}>{extraFacts.map(([label, item]) => <div key={label}><dt>{factLabel(label)}</dt><dd>{value(item)}</dd></div>)}</dl></>}</section></details>
       </article>
       <aside className={styles.sidebar}><nav className={styles.quickNav} aria-label="学校资料导航"><p className="eyebrow">ON THIS PAGE</p><a href="#overview">公开轮廓 <ArrowRight size={14} /></a>{p1Registration.length > 0 && <a href="#admission">P1 / 入学资料 <ArrowRight size={14} /></a>}{cutoffs.length > 0 && <a href="#cutoffs">历年录取参考 <ArrowRight size={14} /></a>}{performanceInsights.length > 0 && <a href="#performance">PSLE 学业表现 <ArrowRight size={14} /></a>}{(programmes.length > 0 || currentCCAs.length > 0) && <a href="#learning">课程与当前 CCA <ArrowRight size={14} /></a>}{(ccaOutcomes.length > 0 || ccaRankings.length > 0) && <a href="#achievements">CCA 赛果与排名 <ArrowRight size={14} /></a>}{nsgEvents.length > 0 && <a href="#events">学校赛事记录 <ArrowRight size={14} /></a>}<a href="#profile">完整学校资料 <ArrowRight size={14} /></a></nav><div className={styles.sidebarCta}><Heart size={22} weight="duotone" /><p className="eyebrow">NEXT STEP</p><h2>把公开信息变成家庭决定</h2><p>登录后保存学校、建立学生档案，系统会结合目标、成绩和通勤条件给出更具体的路径建议。</p><Link href={loginHref}>免费建立档案 <ArrowRight size={15} /></Link></div><div className={styles.readingNote}><p className="eyebrow">READ WITH CARE</p><p>历史参考用于理解竞争区间，不代表录取概率；完整口径请查看方法说明。</p><Link href="/methodology">阅读方法说明 →</Link></div></aside>
     </div>
