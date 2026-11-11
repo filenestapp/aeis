@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle, MapPin, Scales, SlidersHorizontal, Sparkle, WarningCircle } from "@phosphor-icons/react";
 import type { CSSProperties, ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { track } from "@/lib/analytics";
 import { useLocale } from "@/components/locale-provider";
 import type { SchoolDetail } from "@/lib/api";
 import { cutoffSummaryLines, cutoffSummaryNote, cutoffSummaryScale } from "@/lib/cutoff-summary";
@@ -33,6 +34,10 @@ export function SchoolComparison({ schools }: Readonly<{ schools: SchoolDetail[]
   const locale = useLocale();
   const content = getComparisonContent(locale);
   const [activeIndex, setActiveIndex] = useState(0);
+  const comparedSlugs = schools.map((school) => school.data.slug).join(",");
+  useEffect(() => {
+    if (comparedSlugs.includes(",")) track("compare_view", { schools: comparedSlugs });
+  }, [comparedSlugs]);
 
   if (schools.length < 2) return <section className={styles.empty} aria-live="polite"><div><p className="eyebrow">02 · COMPARE</p><h2>{content.comparison.emptyTitle}</h2><p>{content.comparison.emptyDescription}</p><Link href={localizedPath(locale, "/schools")} className={styles.emptyLink}>{content.comparison.returnToSchools} <ArrowRight size={15} /></Link></div><span>{content.comparison.selected(schools.length)}</span></section>;
 

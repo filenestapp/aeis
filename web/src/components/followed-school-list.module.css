@@ -1,0 +1,10 @@
+.panel { display: grid; gap: 14px; margin-top: 26px; padding: 22px; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); }
+.heading { display: flex; gap: 12px; align-items: flex-start; color: var(--jade); }
+.heading h2 { margin: 0 0 4px; color: var(--ink); font: 700 1.2rem/1.3 "Noto Serif SC", "Songti SC", serif; }
+.heading p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.list a { display: inline-flex; padding: 7px 11px; border: 1px solid #d8e2da; border-radius: 99px; color: var(--ink); background: #fff; font-size: .8rem; font-weight: 700; }
+.list a:hover { border-color: var(--jade); color: var(--jade); }
+.empty { margin: 0; color: var(--muted); font-size: .84rem; }
+.empty a { color: var(--jade); font-weight: 800; }
+.compare { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 9px 13px; border-radius: 8px; color: #fff; background: var(--jade); font-size: .8rem; font-weight: 800; }

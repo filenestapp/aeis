@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, Buildings, Check, GraduationCap, ListBullets, Map
 import { useMemo, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import type { School } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { cutoffSummaryLines, cutoffSummaryScale, formatCutoffSummary } from "@/lib/cutoff-summary";
 import { schoolLabel } from "@/lib/school-labels";
 import { getSchoolDirectoryContent } from "@/lib/school-directory-content";
@@ -49,12 +50,13 @@ export function PublicSchoolDirectory({ schools, total, query, level, page, limi
   const selectedSchools = useMemo(() => schools.filter((school) => compareSlugs.includes(school.slug)), [compareSlugs, schools]);
 
   function toggleCompare(slug: string) {
+    if (!compareSlugs.includes(slug) && compareSlugs.length < 3) track("compare_add", { school: slug, from: "directory" });
     setCompareSlugs((current) => current.includes(slug) ? current.filter((item) => item !== slug) : current.length < 3 ? [...current, slug] : current);
   }
 
   return <section className={styles.directory} aria-labelledby="directory-results-title">
     <div className={styles.searchPanel}>
-      <form action={localizedPath(locale, "/schools")} method="get" className={styles.searchForm} role="search">
+      <form action={localizedPath(locale, "/schools")} method="get" className={styles.searchForm} role="search" onSubmit={(event) => { const value = new FormData(event.currentTarget).get("q"); track("school_search", { query: typeof value === "string" ? value.trim().slice(0, 60) : "", level }); }}>
         <label htmlFor="school-query">{content.search.label}</label>
         <div className={styles.searchInputRow}><span className={styles.inputWrap}><MagnifyingGlass size={19} weight="bold" aria-hidden="true" /><input id="school-query" name="q" type="search" defaultValue={query} placeholder={content.search.placeholder} /></span>{level && <input type="hidden" name="level" value={level} />}{view === "map" && <input type="hidden" name="view" value="map" />}<button type="submit">{content.search.submit} <ArrowRight size={17} /></button></div>
       </form>

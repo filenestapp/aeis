@@ -322,6 +322,7 @@ func NewWithOptions(db *pgxpool.Pool, options Options) http.Handler {
 				if options.Family != nil {
 					api.registerPlanningRoutes(r, options.Auth)
 					api.registerComparisonRoutes(r, options.Auth)
+					api.registerSchoolFollowRoutes(r, options.Auth)
 					api.registerGrowthRoutes(r, options.Auth)
 					api.registerLearningRoutes(r, options.Auth)
 					registerWrongAnswerRoutes(r, api, options.Auth)

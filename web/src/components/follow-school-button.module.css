@@ -1,0 +1,8 @@
+.follow { display: grid; gap: 5px; justify-items: stretch; }
+.button { cursor: pointer; }
+.button:disabled { cursor: wait; opacity: .7; }
+.following { border-color: var(--jade) !important; color: var(--jade) !important; background: var(--jade-soft) !important; }
+.unfollow { color: var(--muted); font-weight: 650; }
+.hint { max-width: 260px; color: var(--muted); font-size: .7rem; line-height: 1.4; }
+.spinner { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

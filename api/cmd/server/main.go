@@ -128,6 +128,7 @@ func main() {
 	workerCtx, workerCancel := context.WithCancel(context.Background())
 	defer workerCancel()
 	go familyService.RunNotificationWorker(workerCtx, envDuration("NOTIFICATION_WORKER_INTERVAL", 30*time.Second))
+	go familyService.RunAdmissionReminderWorker(workerCtx, envDuration("ADMISSION_REMINDER_INTERVAL", time.Hour))
 
 	go func() {
 		slog.Info("API listening", "address", address)

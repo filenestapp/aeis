@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Buildings, CalendarBlank, ChartLineUp, CheckCircl
 import { type FormEvent, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import type { School } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { cutoffSummaryLines, cutoffSummaryScale, formatCutoffSummary } from "@/lib/cutoff-summary";
 import { schoolLabel } from "@/lib/school-labels";
 import { getHomePlannerContent, type StageId, type TaskId } from "@/lib/home-planner-content";
@@ -93,6 +94,7 @@ export function HomePlanner({ schoolsByStage, schoolTotalsByStage, dataUpdatedAt
   }
 
   function toggleCompare(slug: string) {
+    if (!compareSlugs.includes(slug) && compareSlugs.length < 3) track("compare_add", { school: slug, from: "home" });
     setCompareSlugs((current) => current.includes(slug) ? current.filter((item) => item !== slug) : current.length < 3 ? [...current, slug] : current);
   }
 

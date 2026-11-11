@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookmarkSimple, Buildings, CalendarBlank, ChartLineUp, Check, GraduationCap, Heart, MapPin, Scales, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, Buildings, CalendarBlank, ChartLineUp, Check, GraduationCap, Heart, MapPin, Scales, Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { notFound } from "next/navigation";
+import { FollowSchoolButton } from "@/components/follow-school-button";
 import { JsonLd } from "@/components/json-ld";
+import { TrackEvent } from "@/components/track-event";
 import { OneMapPanel } from "@/components/one-map-loader";
 import { PublicSchoolProfile } from "@/components/public-school-profile";
 import { SchoolDataExplorer } from "@/components/school-data-explorer";
@@ -158,6 +160,7 @@ export default async function SchoolPage({ params }: Props) {
 
   return <div className="container content-page">
     <JsonLd data={jsonLd} />
+    <TrackEvent event="school_view" params={{ school: school.slug, level: school.level }} />
     <nav className="breadcrumb"><Link href="/">首页</Link><span>›</span><Link href="/schools">找学校</Link><span>›</span><span>{school.name}</span></nav>
 
     <header className={styles.profileHero}>
@@ -178,7 +181,7 @@ export default async function SchoolPage({ params }: Props) {
       </div>
       <div className={styles.heroActions}>
         <Link href={compareHref} className={styles.primaryAction}><Scales size={18} weight="duotone" />加入比较</Link>
-        <Link href={loginHref} className={styles.secondaryAction}><BookmarkSimple size={18} weight="duotone" />收藏</Link>
+        <FollowSchoolButton slug={school.slug} level={school.level} className={styles.secondaryAction} />
         <Link href={planHref} className={styles.planAction}><Sparkle size={18} weight="duotone" />加入规划</Link>
       </div>
       <div className={styles.publicSignal}><Check size={20} weight="bold" /><div><strong>先公开了解，再决定是否建立档案</strong><span>本页不需要登录；登录后可保存学校、结合孩子情况做个性化分析。</span></div></div>

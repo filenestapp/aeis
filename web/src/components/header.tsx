@@ -9,13 +9,14 @@ import type { CurrentContext } from "@/lib/auth-session";
 import { useLocale } from "@/components/locale-provider";
 import { localizedPath, withoutLocale } from "@/lib/locale";
 import { getSiteContent } from "@/lib/site-content";
+import { track } from "@/lib/analytics";
 
 function AccountControl({ context }: { context?: CurrentContext }) {
   const router = useRouter();
   const locale = useLocale();
   const content = getSiteContent(locale);
   const [signingOut, setSigningOut] = useState(false);
-  if (!context) return <Link className="header-cta" href={localizedPath(locale, "/login?next=%2Fplan")}><span className="header-cta-full">{content.browseSchools}</span><span className="header-cta-short">{content.startPlanning}</span></Link>;
+  if (!context) return <Link className="header-cta" href={localizedPath(locale, "/login?next=%2Fplan")} onClick={() => track("sign_in_start", { from: "header" })}><span className="header-cta-full">{content.browseSchools}</span><span className="header-cta-short">{content.startPlanning}</span></Link>;
   const initial = context.user.email.slice(0, 1).toUpperCase();
   async function signOut() {
     if (signingOut) return;

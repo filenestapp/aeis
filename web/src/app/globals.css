@@ -125,3 +125,4 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.footer-link-button { justify-self: start; padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; cursor: pointer; }.footer-link-button:hover { color: var(--orange); }

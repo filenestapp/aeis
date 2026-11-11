@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
         <JsonLd data={[organization, website]} />
-        <AppChrome context={context} locale={locale}>{children}</AppChrome>
+        <AppChrome context={context} locale={locale} analytics={{ gaId: process.env.GA_MEASUREMENT_ID, clarityId: process.env.CLARITY_PROJECT_ID }}>{children}</AppChrome>
       </body>
     </html>
   );

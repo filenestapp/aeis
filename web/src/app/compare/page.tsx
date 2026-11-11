@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Scales, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { FollowedSchoolList } from "@/components/followed-school-list";
 import { JsonLd } from "@/components/json-ld";
 import { SavedComparisonList } from "@/components/saved-comparison-list";
 import { SchoolComparison } from "@/components/school-comparison";
@@ -54,6 +55,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     </section>
 
     <SchoolComparison schools={schools} />
+    <FollowedSchoolList />
     <SavedComparisonList />
   </div>;
 }
