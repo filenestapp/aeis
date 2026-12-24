@@ -52,7 +52,10 @@ var p1TwoTrackSchools = []string{
 var (
 	newsDatePattern = regexp.MustCompile(`moe\.gov\.sg/news/[^/]+/(\d{8})-`)
 	p1TopicPattern  = regexp.MustCompile(`(?i)\b(p1|primary (one|1)) registration\b|\bphase 2[abc]\b`)
-	newRulesPattern = regexp.MustCompile(`(?i)two-track|\b2027 (p1 |primary (one|1) )?registration|revised (p1|primary (one|1)) registration framework`)
+	newRulesPattern = regexp.MustCompile(`(?i)two-track`)
+	// MOE's standing pages still explain the old rules under this notice, so
+	// a mention of 2027 alone does not mean the page describes the new ones.
+	upcomingChangeNotice = regexp.MustCompile(`(?i)will be making changes to the p1 registration framework`)
 
 	p1Question      = regexp.MustCompile(`(?i)\bp1\b|p1[^\x00-\x7f]|[^\x00-\x7f]p1|primary[ -]?(one|1)\b|小一|小学一年级|一年级`)
 	registrationAsk = regexp.MustCompile(`(?i)regist|ballot|phase|vacanc|place|priorit|distance|\bkm\b|admission|enrol|volunteer|rule|change|202[678]|报名|注册|报读|抽签|阶段|学额|名额|距离|公里|优先|入学|录取|申请|义工|规则|新规|变化|改变|改革`)
@@ -177,7 +180,7 @@ func labelEvidence(item *Evidence) {
 		item.Rules = RulesFrom2027
 	case item.Year > 0:
 		item.Rules = RulesBefore2027
-	case !seen.IsZero() && seen.Before(p1RulesAnnounced):
+	case upcomingChangeNotice.MatchString(text), !seen.IsZero() && seen.Before(p1RulesAnnounced):
 		item.Rules = RulesBefore2027
 	case newRulesPattern.MatchString(text):
 		item.Rules = RulesFrom2027

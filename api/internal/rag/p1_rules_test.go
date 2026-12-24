@@ -42,6 +42,7 @@ func TestLabelEvidenceNamesYearAndRules(t *testing.T) {
 		"page collected before":  {Evidence{SourceURL: page, RetrievedAt: &before}, 0, "", RulesBefore2027},
 		"page collected after":   {Evidence{SourceURL: page, RetrievedAt: &after}, 0, "", RulesCheckYear},
 		"page about new rules":   {Evidence{SourceURL: page, RetrievedAt: &after, Excerpt: "Schools under the Two-Track Scheme"}, 0, "", RulesFrom2027},
+		"notice above old rules": {Evidence{SourceURL: page, RetrievedAt: &after, Excerpt: "MOE will be making changes to the P1 Registration Framework starting from the 2027 P1 Registration Exercise (for children starting P1 in 2028)."}, 0, "", RulesBefore2027},
 		"old reply, new crawl":   {Evidence{SourceType: "knowledge_document", Title: "P1 registration", SourceURL: "https://www.moe.gov.sg/news/parliamentary-replies/20230223-p1-registration", RetrievedAt: &after}, 0, "2023-02-23", RulesBefore2027},
 		"old news by topic":      {Evidence{SourceType: "knowledge_document", SourceURL: "https://www.moe.gov.sg/news/press-releases/20210909-more-places", Excerpt: "40 places in Phase 2C", RetrievedAt: &after}, 0, "2021-09-09", RulesBefore2027},
 		"cut-off, text year":     {Evidence{Metadata: map[string]any{"domain": "admission_cutoff", "academicYear": "2025"}}, 2025, "", ""},
