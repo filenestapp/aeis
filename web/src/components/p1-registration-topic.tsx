@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useEffect } from "react";
 import type { P1RegistrationLiveSnapshot, P1RegistrationWindow, P1SchoolRecord } from "@/lib/api";
-import { getP1Registration, getP1RegistrationWindows } from "@/lib/api";
+import { refreshP1Registration, refreshP1RegistrationWindows } from "@/lib/browser-api";
 import { P1RuleChange } from "@/components/p1-rule-change";
 import { p1RegistrationContent } from "@/lib/p1-registration-content.zh-SG";
 import styles from "./p1-registration-topic.module.css";
@@ -96,8 +96,8 @@ export function P1RegistrationTopic({ rows, windows: initialWindows, live: initi
     const refresh = async () => {
       setIsSyncing(true);
       const [windowsResult, registrationsResult] = await Promise.all([
-        getP1RegistrationWindows(currentYear),
-        getP1Registration({ fromYear: currentYear, toYear: currentYear, limit: 5000 }),
+        refreshP1RegistrationWindows(currentYear),
+        refreshP1Registration({ fromYear: currentYear, toYear: currentYear, limit: 5000 }),
       ]);
       if (disposed) return;
       if (windowsResult.data.length) setWindowState({ windows: windowsResult.data, live: windowsResult.live });

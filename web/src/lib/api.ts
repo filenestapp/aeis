@@ -1,6 +1,12 @@
+import "server-only";
+
 import { cache } from "react";
-import { API_URL } from "./site";
+import { API_INTERNAL_URL } from "./server-api";
+import { fetchP1Registration, fetchP1RegistrationWindows, fetchSyllabus, fetchSyllabuses } from "./public-data";
+import type { P1RegistrationParams, SyllabusParams } from "./public-data";
 import type { Locale } from "./locale";
+
+const API_URL = API_INTERNAL_URL.replace(/\/$/, "");
 
 export type School = {
   id: number; slug: string; name: string; level: string; moeSchoolCode?: string;
@@ -95,34 +101,9 @@ export async function getSchoolList(params: { level?: string; q?: string; limit?
   }
 }
 
-export async function getP1Registration(params: { fromYear?: number; toYear?: number; phase?: string; q?: string; limit?: number; offset?: number } = {}): Promise<P1RegistrationResult> {
-  const search = new URLSearchParams();
-  if (params.fromYear) search.set("fromYear", String(params.fromYear));
-  if (params.toYear) search.set("toYear", String(params.toYear));
-  if (params.phase) search.set("phase", params.phase);
-  if (params.q) search.set("q", params.q);
-  search.set("limit", String(params.limit || 500));
-  if (params.offset) search.set("offset", String(params.offset));
-  try {
-    const response = await fetch(`${API_URL}/api/v1/p1-registration?${search}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error(`API ${response.status}`);
-    return await response.json() as P1RegistrationResult;
-  } catch {
-    const fromYear = params.fromYear || new Date().getFullYear() - 2;
-    const toYear = params.toYear || new Date().getFullYear();
-    return { data: [], meta: { fromYear, toYear, phase: params.phase || "", limit: params.limit || 500, offset: params.offset || 0, count: 0, total: 0 } };
-  }
-}
+export const getP1Registration = (params?: P1RegistrationParams) => fetchP1Registration(`${API_URL}/api/v1/p1-registration`, params);
 
-export async function getP1RegistrationWindows(year = new Date().getFullYear()): Promise<P1RegistrationWindowResult> {
-  try {
-    const response = await fetch(`${API_URL}/api/v1/p1-registration-windows?year=${year}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error(`API ${response.status}`);
-    return await response.json() as P1RegistrationWindowResult;
-  } catch {
-    return { data: [], live: { year, livePhase: "" }, meta: { year, count: 0, live: false } };
-  }
-}
+export const getP1RegistrationWindows = (year?: number) => fetchP1RegistrationWindows(`${API_URL}/api/v1/p1-registration-windows`, year);
 
 export async function getP1ParentVolunteers(params: { q?: string; area?: string; limit?: number; offset?: number } = {}): Promise<P1ParentVolunteerResult> {
   const search = new URLSearchParams();
@@ -187,38 +168,9 @@ export async function getContentList(kind: ContentKind, params: { limit?: number
   }
 }
 
-export async function getSyllabuses(params: { subject?: string; grade?: number; q?: string; current?: boolean; limit?: number; offset?: number } = {}): Promise<SyllabusList> {
-  const search = new URLSearchParams({ limit: String(params.limit || 100) });
-  if (params.subject) search.set("subject", params.subject);
-  if (params.grade) search.set("grade", String(params.grade));
-  if (params.q) search.set("q", params.q);
-  if (params.current === false) search.set("current", "false");
-  if (params.offset) search.set("offset", String(params.offset));
-  try {
-    const baseURL = typeof window === "undefined" ? `${API_URL}/api/v1/syllabuses` : "/api/syllabuses";
-    const response = await fetch(`${baseURL}?${search}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error(`API ${response.status}`);
-    return await response.json() as SyllabusList;
-  } catch {
-    return { data: [], meta: { limit: params.limit || 100, offset: params.offset || 0, count: 0, total: 0 } };
-  }
-}
+export const getSyllabuses = (params?: SyllabusParams) => fetchSyllabuses(`${API_URL}/api/v1/syllabuses`, params);
 
-export async function getSyllabus(id: string, q = "", grade?: number): Promise<SyllabusDetail | null> {
-  const params = new URLSearchParams();
-  if (q) params.set("q", q);
-  if (grade) params.set("grade", String(grade));
-  const search = params.size ? `?${params}` : "";
-  try {
-    const baseURL = typeof window === "undefined" ? `${API_URL}/api/v1/syllabuses` : "/api/syllabuses";
-    const response = await fetch(`${baseURL}/${encodeURIComponent(id)}${search}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
-    if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`API ${response.status}`);
-    return await response.json() as SyllabusDetail;
-  } catch {
-    return null;
-  }
-}
+export const getSyllabus = (id: string, q?: string, grade?: number) => fetchSyllabus(`${API_URL}/api/v1/syllabuses`, id, q, grade);
 
 export const getContent = cache(async (id: number, locale?: Locale): Promise<ContentDocument | null> => {
   try {

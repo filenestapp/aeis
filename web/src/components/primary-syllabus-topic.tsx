@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { SyllabusChunk, SyllabusDocument } from "@/lib/api";
-import { getSyllabus, getSyllabuses } from "@/lib/api";
+import { refreshSyllabus, refreshSyllabuses } from "@/lib/browser-api";
 import styles from "./primary-syllabus-topic.module.css";
 
 const subjectLabels: Record<string, string> = {
@@ -80,7 +80,7 @@ export function PrimarySyllabusTopic({ initialDocuments }: { initialDocuments: S
   useEffect(() => {
     let disposed = false;
     const refresh = async () => {
-      const result = await getSyllabuses({
+      const result = await refreshSyllabuses({
         subject: subject === "all" ? undefined : subject,
         grade: grade === "all" ? undefined : Number(grade),
         q: query.trim(),
@@ -96,7 +96,7 @@ export function PrimarySyllabusTopic({ initialDocuments }: { initialDocuments: S
   useEffect(() => {
     if (!activeID) return;
     let disposed = false;
-    getSyllabus(activeID, query.trim(), grade === "all" ? undefined : Number(grade)).then((result) => {
+    refreshSyllabus(activeID, query.trim(), grade === "all" ? undefined : Number(grade)).then((result) => {
       if (disposed) return;
       setActiveDocument(result?.data ?? null);
       setChunks(result?.chunks ?? []);
