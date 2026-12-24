@@ -70,7 +70,14 @@ func TestStatefulSessionJWTClaims(t *testing.T) {
 		t.Fatalf("unexpected claims: %#v", claims)
 	}
 
-	tampered := token[:len(token)-1] + "x"
+	// Change the first signature character: the last one has two unused bits, so
+	// replacing it can leave the decoded signature unchanged.
+	signature := strings.LastIndex(token, ".") + 1
+	replacement := "A"
+	if token[signature] == 'A' {
+		replacement = "B"
+	}
+	tampered := token[:signature] + replacement + token[signature+1:]
 	if _, err := service.parseSessionJWT(tampered); err == nil {
 		t.Fatal("expected a tampered token to fail validation")
 	}
