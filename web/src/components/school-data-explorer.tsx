@@ -3,12 +3,14 @@
 import { useMemo, useState } from "react";
 import type { CCAOutcome, CCARanking, CurrentCCA, Cutoff, InstitutionStatistic, NSGEvent, P1Record, PerformanceInsight, SchoolProgramme } from "@/lib/api";
 import { schoolContent } from "@/lib/school-content.zh-SG";
+import { P1RuleChangeNote } from "@/components/p1-rule-change";
 import { SchoolP1Insights } from "@/components/school-p1-insights";
 import { SchoolSecondaryCutoffInsights } from "@/components/school-secondary-cutoff-insights";
 import { schoolLabel } from "@/lib/school-labels";
 import styles from "./school-data-explorer.module.css";
 
 type Props = {
+  schoolName: string;
   cutoffs: Cutoff[];
   p1Registration: P1Record[];
   ccaOutcomes: CCAOutcome[];
@@ -27,7 +29,7 @@ function Empty({ children }: { children: React.ReactNode }) {
   return <p className={styles.empty}>{children}</p>;
 }
 
-export function SchoolDataExplorer({ cutoffs, p1Registration, ccaOutcomes, ccaRankings, currentCCAs, programmes, nsgEvents, performanceInsights = [], institutionStatistics = [] }: Props) {
+export function SchoolDataExplorer({ schoolName, cutoffs, p1Registration, ccaOutcomes, ccaRankings, currentCCAs, programmes, nsgEvents, performanceInsights = [], institutionStatistics = [] }: Props) {
   const [ccaGroup, setCcaGroup] = useState("all");
   const [outcomeYear, setOutcomeYear] = useState("all");
   const [outcomeCategory, setOutcomeCategory] = useState("all");
@@ -57,6 +59,7 @@ export function SchoolDataExplorer({ cutoffs, p1Registration, ccaOutcomes, ccaRa
   return <div className={styles.explorer}>
     {p1Registration.length > 0 && <section id="admission" className={styles.section}>
       <div className={styles.sectionHeading}><div><p className="eyebrow">Admission</p><h2>P1 Registration</h2><p>先看各阶段的历史需求，再用阶段标签切换趋势；综合评估会把可比年份和缺失字段分开说明。</p></div><span className={styles.count}>{p1Registration.length} 条记录</span></div>
+      <P1RuleChangeNote locale="zh-SG" schoolName={schoolName} />
       <SchoolP1Insights records={p1Registration} />
     </section>}
 

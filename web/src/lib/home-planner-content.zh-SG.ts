@@ -29,7 +29,7 @@ export const homePlannerContent = {
   answers: {
     find: { title: "先明确阶段和通勤，再看学校特色", intro: "公开查询可以先帮你缩小范围；登录后再结合孩子的目标和情况做专属评估。", points: [{ title: "当前阶段", description: "先选择 P1、PSLE、DSA 或专业申请场景。" }, { title: "距离与通勤", description: "确认每天可接受的通勤范围，减少家庭负担。" }, { title: "学校特点", description: "再比较课程、CCA、路径和公开历史信息。" }, { title: "下一步", description: "把候选学校放在一起比较，再决定是否保存。" }] },
     compare: { title: "先用同一口径比较，再决定是否建立规划", intro: "基础比较不需要登录；保存比较或查看孩子专属解释时，再建立家庭档案。", points: [{ title: "适用年份", description: "先确认各项录取参考属于同一申请年份。" }, { title: "关键差异", description: "比较课程、性别、地区、CCA 和学习路径。" }, { title: "缺失信息", description: "暂无数据不代表没有，只表示当前没有足够记录。" }, { title: "家庭决定", description: "保存目标和备选，让系统继续做个性化分析。" }] },
-    admissions: { title: "先看资格、距离和历年需求，再比较课程与活动", intro: "报名规则和历史参考需要分开阅读，最终以当年学校与 MOE 公布为准。", points: [{ title: "报名资格", description: "确认孩子身份、阶段和适用报名路径。" }, { title: "距离与通勤", description: "优先了解住家附近和日常可持续的选择。" }, { title: "历年需求", description: "用历史参考区间理解竞争情况，不当作录取保证。" }, { title: "课程与活动", description: "最后比较学校重视的课程、CCA 与发展机会。" }] },
+    admissions: { title: "先看资格、距离和历年需求，再比较课程与活动", intro: "报名规则和历史参考需要分开阅读，最终以当年学校与 MOE 公布为准。", points: [{ title: "报名资格", description: "确认孩子身份、阶段和适用报名路径。" }, { title: "距离与通勤", description: "优先了解住家附近和日常可持续的选择。" }, { title: "历年需求", description: "用历史参考区间理解竞争情况，不当作录取保证；2027 年报名起 Phase 2C 规则有变。" }, { title: "课程与活动", description: "最后比较学校重视的课程、CCA 与发展机会。" }] },
     path: { title: "先确定当前节点，再看下一站需要什么条件", intro: "升学路径不是单一路线；公开信息帮你看懂选项，家庭档案帮你持续跟踪差距。", points: [{ title: "当前节点", description: "先确认孩子现在处在哪个教育阶段。" }, { title: "进入条件", description: "查看成绩、资格、科目和兴趣等条件。" }, { title: "替代路径", description: "主路径受阻时，保留可执行的替代选择。" }, { title: "行动时间", description: "把报名、准备和复测放进同一条时间线。" }] },
   },
   answer: { ariaLabel: "问题公开答案", eyebrow: "公开答案", answeredQuestion: (question: string) => `针对问题：${question}`, link: "开始找学校" },
@@ -76,7 +76,7 @@ export const homePlannerContent = {
     faqEyebrow: "常见问题",
     faqTitle: "新加坡升学规划快速解答",
     faq: [
-      { question: "如何选择新加坡小学？", answer: "先根据身份确认 P1 Registration 或国际生入学路径，再比较住家距离、历年各阶段申请人数、学校课程与 CCA。" },
+      { question: "如何选择新加坡小学？", answer: "先根据身份确认 P1 Registration 或国际生入学路径，再比较住家距离、历年各阶段申请人数、学校课程与 CCA。2027 年报名起 Phase 2C 规则有变，历年人数只能作参考。" },
       { question: "中学 DSA 应该看什么？", answer: "除成绩和奖项外，还应核对学校当年 DSA 项目、选拔方式、孩子长期兴趣，以及录取后的持续参与要求。" },
       { question: "大学 IGP 是保证录取的截分点吗？", answer: "不是。IGP 是往年录取成绩分布的参考，不代表当年保证录取；专业名额、面试和综合评估也会影响结果。" },
     ],

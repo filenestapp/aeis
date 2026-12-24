@@ -8,6 +8,7 @@ export const p1RegistrationContent = {
   latestSnapshot: (year: number, count: number) => `${year} 年 · ${count} 条学校阶段记录`,
   navigation: {
     overview: "数据总览",
+    "rules-2027": "2027 新规则",
     timeline: "报名时间线",
     phases: "报名阶段",
     balloting: "如何抽签",
@@ -15,6 +16,7 @@ export const p1RegistrationContent = {
     practices: "选校实践",
     data: "学校数据",
   },
+  ruleLinkLabel: "查看 2027 新规则",
   overview: {
     title: "先看清楚 P1 的决策顺序",
     body: "P1 不是简单比较学校排名。先确认孩子身份和可参加的 Phase，再看住家距离、当年剩余学额、申请压力和抽签组别。",
@@ -30,7 +32,7 @@ export const p1RegistrationContent = {
       medium: "近3年需求中等",
       low: "近3年相对有余量",
       insufficient: "近3年数据不足",
-      hint: "按最近三年 SC/PR 共用阶段的最高申请/学额压力观察；PR 名额风险另行判断。",
+      hint: "按最近三年 SC/PR 共用阶段的最高申请/学额压力观察；PR 名额风险另行判断。历年记录产生于 2027 新规则之前。",
     },
   },
   timelineSection: {
@@ -64,14 +66,14 @@ export const p1RegistrationContent = {
       { key: "1", label: "Phase 1", title: "兄弟姐妹优先", body: "孩子有兄弟姐妹目前就读该校。" },
       { key: "2A", label: "Phase 2A", title: "校友、员工与关联资格", body: "家长或兄弟姐妹曾就读、家长是学校员工或咨询/管理委员会成员，或孩子来自相关学前班。" },
       { key: "2B", label: "Phase 2B", title: "Parent Volunteer / 社区关联", body: "符合学校 Parent Volunteer、相关教会/宗族或活跃社区领袖等条件。" },
-      { key: "2C", label: "Phase 2C", title: "尚未注册的 SC / PR", body: "尚未在小学注册、符合资格的儿童参加的主要公开阶段。" },
+      { key: "2C", label: "Phase 2C", title: "尚未注册的 SC / PR", body: "尚未在小学注册、符合资格的儿童参加的主要公开阶段。2027 年报名起，多数学校的保留学额由 40 个增至 60 个。" },
       { key: "2C(S)", label: "Phase 2C Supplementary", title: "补充阶段", body: "Phase 2C 后仍未获得学位的儿童继续申请；通常可用学额更少。" },
       { key: "3", label: "Phase 3", title: "国际学生", body: "非 SC、非 PR 儿童，按独立流程申请。" },
     ],
   },
   ballotingSection: {
     title: "How balloting works",
-    body: "当申请人数超过该阶段学额时，不是所有申请人一起随机抽签，而是按身份和住家距离分组，按照优先顺序逐组分配。",
+    body: "当申请人数超过该阶段学额时，不是所有申请人一起随机抽签，而是按身份和住家距离分组，按照优先顺序逐组分配。以下六组适用于 2026 年及以前的报名；2027 年报名起，12 所双轨制学校的 Phase 2C 不再这样分组。",
     groups: [
       { label: "SC < 1 km", body: "新加坡公民，住家距离学校少于 1 km" },
       { label: "SC 1–2 km", body: "新加坡公民，住家距离 1–2 km" },
@@ -91,6 +93,7 @@ export const p1RegistrationContent = {
       ["#", "边界情况：前组全部录取后没有学额流给下一组"],
     ],
     prNote: "SC 在同一阶段通常优先于 PR；Phase 2C 和 2C Supplementary 还可能受 PR intake cap 影响，所以 PR 不能直接套用 SC 的成功率。",
+    ruleNote: "2027 年报名起，12 所学校的 Phase 2C 改按 2 公里以内和以外两轨分配，每轨内部不再按距离排先后；其他学校的先后顺序不变。",
   },
   pvSection: {
     title: "Parent Volunteer scheme",
@@ -108,8 +111,8 @@ export const p1RegistrationContent = {
     body: "下面是基于 Phase、距离、学额、申请人数和抽签记录整理的可执行做法；它们用于提高信息质量，不构成录取保证。",
     practices: [
       { title: "先确认可参加的 Phase", body: "先按孩子身份和家庭资格列出可以参加的阶段，不要把 Phase 2B、2C 和 Phase 3 的数据混成一个热门度。" },
-      { title: "用真实住址核对距离", body: "用实际家庭地址在 OneMap 核对 <1 km、1–2 km 和 >2 km 组别；照护者地址可能不享有实际住址 <1 km 的优先级。" },
-      { title: "看三年同阶段压力", body: "同时看 Vacancy、Applied、Taken、是否出现 ballot symbol，以及 2C Supplementary 是否还有学额；不要只看单一年份的申请数。" },
+      { title: "用真实住址核对距离", body: "用实际家庭地址在 OneMap 核对 <1 km、1–2 km 和 >2 km 组别；报 12 所双轨制学校的 Phase 2C，2027 年起只看是否在 2 km 以内；照护者地址可能不享有实际住址 <1 km 的优先级。" },
+      { title: "看三年同阶段压力", body: "同时看 Vacancy、Applied、Taken、是否出现 ballot symbol，以及 2C Supplementary 是否还有学额；不要只看单一年份的申请数。2027 年 2C 保留学额增加，前面阶段的学额可能减少，历年比例不能直接套用。" },
       { title: "准备 A / B / C 选校组合", body: "A 是目标校，B 是距离和需求压力更可控的学校，C 是在下一阶段仍有现实学额可能的备选；每一阶段开始前重新评估。" },
       { title: "把 PV 当成提前准备，不当成保证", body: "如果目标校有 PV，先查看申请窗口、服务时数、面试和持续参与要求，并保留普通 P1 报名路径。" },
       { title: "关注当年动态，而不是只看历史", body: "历史数据帮助判断方向；报名季要重新核对当年日期、学校实时学额、PR cap、抽签结果和公告。" },
@@ -118,6 +121,7 @@ export const p1RegistrationContent = {
   dataSection: {
     title: "近三年学校 P1 数据",
     body: "默认先看最近年份的 Phase 2C；可以切换年份和阶段，按学校或地区搜索。数据已整理到本站学校级历史记录。",
+    ruleNote: "表中记录都产生于 2027 新规则之前。",
     yearLabel: "年份",
     phaseLabel: "阶段",
     searchLabel: "学校或地区",

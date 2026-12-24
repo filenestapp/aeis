@@ -72,7 +72,7 @@ export const comparisonContent = {
     },
     legendAvailable: "A record is available = you can check it further",
     legendUnavailable: "“—” = not enough public information is available yet",
-    note: "This page helps organise a decision; it does not guarantee admission. Check the school record for the definitions and years behind historical cut-offs, P1, and competition data.",
+    note: "This page helps organise a decision; it does not guarantee admission. Check the school record for the definitions and years behind historical cut-offs, P1, and competition data. P1 records predate the 2027 registration rules.",
   },
   levels: { primary: "Primary school", secondary: "Secondary school", jc: "Junior college", polytechnic: "Polytechnic", university: "University", mixed: "Multiple levels" },
   save: "Save to my plan",

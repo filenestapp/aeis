@@ -209,7 +209,7 @@ export default async function SchoolPage({ params }: Props) {
 
     <div className={styles.layout}>
       <article>
-        <section id="data" className={styles.dataSection}><div className={styles.sectionHeading}><div><p className="eyebrow">HISTORICAL DATA</p><h2>历年数据与筛选</h2><p>按年份、报名阶段、类别和项目查看已入库记录；不同学段和分数量尺不要直接横向比较。</p></div><CalendarBlank size={24} weight="duotone" /></div><SchoolDataExplorer cutoffs={cutoffs} p1Registration={p1Registration} ccaOutcomes={ccaOutcomes} ccaRankings={ccaRankings} currentCCAs={currentCCAs} programmes={programmes} nsgEvents={nsgEvents} performanceInsights={performanceInsights} institutionStatistics={institutionStatistics} /></section>
+        <section id="data" className={styles.dataSection}><div className={styles.sectionHeading}><div><p className="eyebrow">HISTORICAL DATA</p><h2>历年数据与筛选</h2><p>按年份、报名阶段、类别和项目查看已入库记录；不同学段和分数量尺不要直接横向比较。</p></div><CalendarBlank size={24} weight="duotone" /></div><SchoolDataExplorer schoolName={school.name} cutoffs={cutoffs} p1Registration={p1Registration} ccaOutcomes={ccaOutcomes} ccaRankings={ccaRankings} currentCCAs={currentCCAs} programmes={programmes} nsgEvents={nsgEvents} performanceInsights={performanceInsights} institutionStatistics={institutionStatistics} /></section>
 
         <section className={styles.mapSection} aria-label="学校位置"><div className={styles.sectionHeading}><div><p className="eyebrow">LOCATION</p><h2>位置与通勤</h2><p>先确认学校位置，再把通勤时间放进家庭规划。</p></div><MapPin size={24} weight="duotone" /></div>{mapMarkers.length > 0 ? <details className={styles.mapDisclosure}><summary>打开地图与通勤工具 <span>查看路线、附近地铁与巴士</span></summary><OneMapPanel markers={mapMarkers} detail /></details> : <p className={styles.mapEmpty}>暂时没有可用坐标；可先参考地址、邮编和附近地区。</p>}</section>
 

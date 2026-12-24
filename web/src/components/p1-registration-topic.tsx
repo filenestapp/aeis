@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import type { P1RegistrationLiveSnapshot, P1RegistrationWindow, P1SchoolRecord } from "@/lib/api";
 import { getP1Registration, getP1RegistrationWindows } from "@/lib/api";
+import { P1RuleChange } from "@/components/p1-rule-change";
 import { p1RegistrationContent } from "@/lib/p1-registration-content.zh-SG";
 import styles from "./p1-registration-topic.module.css";
 
@@ -175,6 +176,8 @@ export function P1RegistrationTopic({ rows, windows: initialWindows, live: initi
       </div>
     </section>
 
+    <P1RuleChange locale="zh-SG" />
+
     <section id="timeline" className={`${styles.section} ${styles.timelineSection}`}>
       <div className={styles.sectionHeading}><div><p className="eyebrow">{p1RegistrationContent.timelineSection.eyebrow}</p><h2>{p1RegistrationContent.timelineSection.title}</h2><p>{p1RegistrationContent.timelineSection.body}</p></div><span className={styles.window}>{timelineWindows.length ? `${timelineWindows[0].year} 年` : "—"}</span></div>
       {timelineWindows.length ? <div className={styles.timelineRail}>{timelineWindows.map((item, index) => {
@@ -207,6 +210,7 @@ export function P1RegistrationTopic({ rows, windows: initialWindows, live: initi
       </div>
       <div className={styles.symbolBlock}><h3>{p1RegistrationContent.ballotingSection.symbolsTitle}</h3><div className={styles.symbolGrid}>{p1RegistrationContent.ballotingSection.symbols.map(([symbol, body]) => <div key={symbol}><code>{symbol}</code><span>{body}</span></div>)}</div></div>
       <p className={styles.warning}>{p1RegistrationContent.ballotingSection.prNote}</p>
+      <p className={styles.warning}>{p1RegistrationContent.ballotingSection.ruleNote} <a className={styles.localLink} href="#rules-2027">{p1RegistrationContent.ruleLinkLabel}</a></p>
     </section>
 
     <section id="pv" className={styles.section}>
@@ -220,7 +224,7 @@ export function P1RegistrationTopic({ rows, windows: initialWindows, live: initi
     </section>
 
     <section id="data" className={`${styles.section} ${styles.dataSection}`}>
-      <div className={styles.sectionHeading}><div><p className="eyebrow">LIVE LOCAL VIEW</p><h2>{p1RegistrationContent.dataSection.title}</h2><p>{p1RegistrationContent.dataSection.body}</p></div><span className={styles.window}>{latestYear ? p1RegistrationContent.latestSnapshot(latestYear, latestRows.length) : "暂无数据"}</span></div>
+      <div className={styles.sectionHeading}><div><p className="eyebrow">LIVE LOCAL VIEW</p><h2>{p1RegistrationContent.dataSection.title}</h2><p>{p1RegistrationContent.dataSection.body}</p><p>{p1RegistrationContent.dataSection.ruleNote} <a className={styles.localLink} href="#rules-2027">{p1RegistrationContent.ruleLinkLabel}</a></p></div><span className={styles.window}>{latestYear ? p1RegistrationContent.latestSnapshot(latestYear, latestRows.length) : "暂无数据"}</span></div>
       <div className={styles.filters}>
         <label>{p1RegistrationContent.dataSection.yearLabel}<select value={selectedYear} onChange={(event) => setSelectedYear(event.target.value)}><option value="latest">最近年份</option><option value="all">全部年份</option>{years.map((year) => <option key={year} value={year}>{year}</option>)}</select></label>
         <label>{p1RegistrationContent.dataSection.phaseLabel}<select value={selectedPhase} onChange={(event) => setSelectedPhase(event.target.value)}><option value="all">{p1RegistrationContent.dataSection.allPhases}</option>{phases.map((phase) => <option key={phase} value={phase}>{p1RegistrationContent.phaseSection.phases.find((item) => item.key === phase)?.label || phase}</option>)}</select></label>

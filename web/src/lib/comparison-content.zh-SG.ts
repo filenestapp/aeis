@@ -72,7 +72,7 @@ export const comparisonContent = {
     },
     legendAvailable: "有记录 = 可以继续核对",
     legendUnavailable: "“—” = 当前没有足够公开资料",
-    note: "比较页用于整理决策，不构成录取保证；历年截分、P1 与竞赛数据的口径和年份仍需打开学校详情核对。",
+    note: "比较页用于整理决策，不构成录取保证；历年截分、P1 与竞赛数据的口径和年份仍需打开学校详情核对。P1 记录都产生于 2027 新规则之前。",
   },
   levels: { primary: "小学", secondary: "中学", jc: "JC", polytechnic: "Poly", university: "大学", mixed: "混合学段" },
   save: "保存到我的规划",
