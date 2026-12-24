@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/zh-SG" }));
 const published = { published: true, policyVersion: LEGAL_DOCUMENT_VERSION };
 
 function Surfaces() {
-  return <><Footer /><LegalAccountNotice /><p data-testid="consent"><LegalProfileConsent fallback="原有同意文字" /></p></>;
+  return <><Footer /><LegalAccountNotice fallback="原有注册说明" /><p data-testid="consent"><LegalProfileConsent fallback="原有同意文字" /></p></>;
 }
 
 describe("legal links", () => {
@@ -20,6 +20,7 @@ describe("legal links", () => {
     expect(screen.queryByRole("link", { name: "隐私政策" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "服务条款" })).not.toBeInTheDocument();
     expect(screen.getByTestId("consent")).toHaveTextContent("原有同意文字");
+    expect(screen.getByText("原有注册说明")).toBeInTheDocument();
   });
 
   it("appear in the footer, account notice and profile consent once published", () => {
@@ -29,6 +30,7 @@ describe("legal links", () => {
     for (const link of privacy) expect(link).toHaveAttribute("href", expect.stringMatching(/\/privacy$/));
     expect(screen.getAllByRole("link", { name: "服务条款" })).toHaveLength(3);
     expect(screen.getByTestId("consent")).toHaveTextContent("我是该学生的父母或法定监护人");
+    expect(screen.queryByText("原有注册说明")).not.toBeInTheDocument();
   });
 });
 

@@ -117,7 +117,6 @@ export function RegisterForm({ nextPath = "", initialError = "" }: { nextPath?: 
     <Link className={styles.googleButton} href={googleHref}><GoogleLogo size={20} weight="bold" />{content.google}</Link>
     <p className={styles.providerNote}>{content.googleNote}</p>
     <p className={styles.registerPrompt}><Link href={withNext(localizedPath(locale, "/login"), nextPath)}><ArrowLeft size={15} />{content.login}</Link></p>
-    <p className={styles.securityNote}>{content.privacy}</p>
-    <LegalAccountNotice className={styles.securityNote} />
+    <LegalAccountNotice className={styles.securityNote} fallback={content.privacy} />
   </>;
 }

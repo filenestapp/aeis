@@ -22,11 +22,11 @@ function DocumentLink({ kind }: Readonly<{ kind: "privacy" | "terms" }>) {
   return <Link href={localizedPath(locale, `/${kind}`)} target="_blank" style={{ textDecoration: "underline" }}>{getLegalContent(locale)[kind].title}</Link>;
 }
 
-/** Notice where an account can be created. Renders nothing until the documents are published. */
-export function LegalAccountNotice({ className }: Readonly<{ className?: string }>) {
+/** Notice where an account can be created, or `fallback` (if any) until the documents are published. */
+export function LegalAccountNotice({ className, fallback }: Readonly<{ className?: string; fallback?: string }>) {
   const { published } = useLegalPolicy();
   const text = getLegalContent(useLocale()).accountNotice;
-  if (!published) return null;
+  if (!published) return fallback ? <p className={className}>{fallback}</p> : null;
   return <p className={className}><span>{text.before}<DocumentLink kind="terms" />{text.and}<DocumentLink kind="privacy" />{text.after}</span></p>;
 }
 
