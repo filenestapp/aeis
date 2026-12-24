@@ -36,7 +36,7 @@ SGExam PDF ──▶ scripts/ OCR + 版面解析 v6 ──▶ question_bank_impo
 | --- | --- | --- |
 | `web/` | Next.js 16、React 19、Leaflet、Vitest、Playwright | 约 359 个源文件。`src/app/api/*` 是同源转发层，浏览器不直接访问 Go API |
 | `api/` | Go 1.24、chi、pgx、golang-jwt | 约 1.9 万行。入口 `cmd/server`；RAG 索引器 `cmd/ragindex` |
-| `db/migrations/` | SQL（57 个） | 主库 schema；容器 `migrate` 服务启动时自动执行 |
+| `db/migrations/` | SQL（57 个） | 主库 schema；容器 `migrate` 服务启动时执行新增的文件；旧 volume 需先 baseline |
 | `db/rag-migrations/` | SQL + pgvector | RAG 向量库 schema，独立于业务库 |
 | `src/schooldb/` | Python ≥3.11、psycopg、bs4 | 可追溯采集器，CLI 为 `schooldb` |
 | `scripts/` | Python（PaddleOCR、pypdfium2） | SGExam 题库抽取、质量门禁、合并、回归测试、批处理 supervisor |
@@ -109,15 +109,9 @@ DATABASE_URL=postgresql://localhost/schooldb schooldb collect moe-schools
 
 ### 3.3 测试
 
-```bash
-TEST_DATABASE_URL=postgresql://localhost/schooldb pytest -q          # 采集器
-python -m pytest scripts/tests -q                                    # 题库流水线
-(cd api && go test ./...)                                            # 含集成测试，需要数据库
-(cd web && npm run lint && npm test && npm run build)
-(cd web && npm run e2e)                                              # Playwright，需前后端运行
-```
+命令和测试库的准备见 README“验证”一节；CI 见 `.github/workflows/ci.yml`（2026-12-24 新增，尚未在 GitHub 上运行过）。Playwright 需要前后端运行：`cd web && npm run e2e`，不在 CI 里。
 
-注意：Go 集成测试会向数据库写入用户/家庭数据。当前开发库中有 624 个 users、459 个 students，**推测**大部分是测试残留，未逐一核实。建议接手后为测试使用独立数据库。
+**不要**对开发库运行测试：采集器测试会 `TRUNCATE` 学校相关的表。2026-12-24 起，Go、采集器和题库合并测试都会拒绝库名不含 `test` 的数据库。当前开发库中有 624 个 users、459 个 students，**推测**大部分是以前的测试残留，未逐一核实。
 
 ---
 
@@ -228,8 +222,8 @@ sgexam-papers sgexam-pdfs all
 ### 7.1 仓库与流程
 
 - 2026-11-10 起项目根目录是 git 仓库（分支 `main`，**尚无远程仓库**）。`web/` 原为独立仓库，其 8 个提交已合并进根仓库历史（查看：`git log 6969b43^2`）；原 `web/.git` 备份在 `../aeis-web-git-backup-20261110`，确认无误后可删除。`.gitignore` 排除 `data/`、`backups/`、`output/`、`tmp/`、`.env*`（保留 `.env.example`）、QA 截图与构建产物。接手人需要创建远程仓库并推送。
-- 没有 CI，没有生产部署配置（只有 `compose.yaml` 与各 Dockerfile）。
-- `db/migrations/` 有两个 `033_*`（`033_repair_private_institution_coordinates.sql`、`033_saved_comparisons.sql`），执行顺序依赖文件名排序，后续新增迁移从 `057` 开始编号。
+- CI 工作流已写好但还没有在 GitHub 上运行过；没有生产部署配置（只有 `compose.yaml` 与各 Dockerfile）。
+- `db/migrations/` 有两个 `033_*`（`033_repair_private_institution_coordinates.sql`、`033_saved_comparisons.sql`），执行顺序依赖文件名排序，后续新增迁移从 `060` 开始编号。
 - `web/README.md` 仍是 create-next-app 模板。
 - `web/AGENTS.md`：本项目使用的 Next.js 16 存在破坏性变更，改代码前先读 `web/node_modules/next/dist/docs/`。
 - 工作区遗留：`tmp/`（362 MB OCR 实验）、`build/`、`src/*.egg-info`、多处 QA 截图、`.artifacts/`、`artifacts/`。

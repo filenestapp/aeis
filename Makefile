@@ -14,7 +14,9 @@ collect:
 
 test:
 	cd api && go test ./...
-	cd web && npm run lint && npm run build
+	python -m pytest tests -q
+	python -m pytest scripts/tests -q -m 'not private_corpus'
+	cd web && npm run lint && npm test && npm run build
 
 build:
 	docker compose build api web collector

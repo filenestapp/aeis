@@ -138,10 +138,24 @@ API_INTERNAL_URL=http://localhost:18080 NEXT_PUBLIC_SITE_URL=http://localhost:30
 ## 验证
 
 ```bash
-TEST_DATABASE_URL=postgresql://localhost/schooldb pytest -q
-(cd api && go test ./...)
-(cd web && npm run lint && npm run build)
+# 一次性准备：测试专用库，库名必须包含 test 这个词
+createdb schooldb_test && createdb schooldb_test_py
+for db in schooldb_test schooldb_test_py; do
+  DATABASE_URL=postgresql://localhost/$db MIGRATIONS_DIR=db/migrations db/migrate.sh
+done
+pip install -e '.[dev,question-bank]'
+
+(cd api && TEST_DATABASE_URL=postgresql://localhost/schooldb_test go test ./...)
+TEST_DATABASE_URL=postgresql://localhost/schooldb_test_py python -m pytest tests -q
+TEST_DATABASE_URL=postgresql://localhost/schooldb_test_py python -m pytest scripts/tests -q -m 'not private_corpus'
+(cd web && npm run lint && npm test && npm run build && npx tsc --noEmit)
 ```
+
+采集器测试会清空学校相关的表，Go 测试会写入用户数据，所以两者都拒绝库名不含 `test` 的数据库。设置 `TEST_DATABASE_ADMIN_URL`（以及可选的 `TEST_RAG_DATABASE_ADMIN_URL`，指向装有 pgvector 的服务器）后，`tests/test_db_tools.py` 还会验证迁移、备份和恢复脚本。
+
+`private_corpus` 标记的 21 个题库测试需要不在仓库里的 `data/` 试卷语料；改动解析器前，在有语料的机器上去掉 `-m` 参数运行。
+
+数据库迁移、备份与恢复见 [数据库操作](docs/database-operations.md)。
 
 生产采集应监控 `crawl_runs.status`、每次 records 数量与 raw document hash；数量突降应按上游结构变化告警，不应写入空数据。更新学校名称关联规则后，执行 `schooldb collect nsg-reconcile`，可直接用已下载的赛事 PDF 重建关联，无需重新下载。学校资料变更后依次执行 `schooldb collect onemap-coordinates` 与 `schooldb collect reconcile-institution-profiles`，前者只写入有效的新加坡坐标，后者只复制已确认的 MOE 档案并保留 `profileAliasOf` 来源标记。
 
