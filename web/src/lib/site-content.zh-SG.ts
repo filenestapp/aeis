@@ -9,7 +9,6 @@ export const siteContent = {
     { href: "/pathways", label: "升学路径" },
     { href: "/knowledge", label: "知识库" },
     { href: "/assistant", label: "问 AI" },
-    { href: "/question-bank", label: "在线题库" },
   ],
   openMenu: "打开导航",
   closeMenu: "关闭导航",

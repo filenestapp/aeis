@@ -9,7 +9,6 @@ export const siteContent = {
     { href: "/pathways", label: "Pathways" },
     { href: "/knowledge", label: "Knowledge" },
     { href: "/assistant", label: "Ask AI" },
-    { href: "/question-bank", label: "Question bank" },
   ],
   openMenu: "Open navigation",
   closeMenu: "Close navigation",
