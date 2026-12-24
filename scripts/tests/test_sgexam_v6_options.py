@@ -7,6 +7,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from corpus import private_corpus
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_ROOT = REPO_ROOT / "scripts"
@@ -33,6 +35,7 @@ def source_page_190() -> PageText:
 
 
 class OptionRepairTests(unittest.TestCase):
+    @private_corpus
     def test_restores_190_question_1_numeric_option_order_from_geometry(self) -> None:
         page = source_page_190()
         question = {
@@ -59,6 +62,7 @@ class OptionRepairTests(unittest.TestCase):
         self.assertEqual(question["quality_status"], "review")
         self.assertEqual(question["option_repair_diagnostic"], "repaired_numeric_option_alignment")
 
+    @private_corpus
     def test_does_not_depend_on_answer_value_four(self) -> None:
         page = source_page_190()
         question = {
@@ -76,6 +80,7 @@ class OptionRepairTests(unittest.TestCase):
         self.assertEqual([option["key"] for option in question["options_json"]], ["1", "2", "3", "4"])
         self.assertEqual(question["options_json"][0]["text"], "on")
 
+    @private_corpus
     def test_accepts_expected_count_when_instruction_is_on_another_page(self) -> None:
         page = source_page_190()
         page.text = ""
@@ -93,6 +98,7 @@ class OptionRepairTests(unittest.TestCase):
 
         self.assertEqual([option["text"] for option in question["options_json"]], ["on", "over", "from", "through"])
 
+    @private_corpus
     def test_preserves_legitimate_alphabetic_shared_options(self) -> None:
         data = json.loads(BASELINE_168.read_text())
         question = next(item for item in data["questions"] if item["id"] == "paper_2_booklet_b-q30")
@@ -103,6 +109,7 @@ class OptionRepairTests(unittest.TestCase):
 
         self.assertEqual(question, original)
 
+    @private_corpus
     def test_marks_numeric_gap_review_when_source_geometry_is_not_proven(self) -> None:
         page = source_page_190()
         question = {

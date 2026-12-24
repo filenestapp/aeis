@@ -17,7 +17,7 @@ def main() -> int:
     parser.add_argument("--repo-root", type=Path, required=True)
     args = parser.parse_args()
     root = args.repo_root.resolve()
-    validator = Path.home() / ".codex/skills/sgexam-question-bank/scripts/validate_question_bank.py"
+    validator = Path(__file__).resolve().parent / "validate_question_bank.py"
     manifest = Path.home() / ".codex/skills/sgexam-question-bank/references/regression-corpus.json"
     output_root = root / "data/exam_question_bank_v6_content_regression"
     asset_root = output_root / "assets"

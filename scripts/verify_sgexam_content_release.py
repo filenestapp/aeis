@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = Path.home() / ".codex/skills/sgexam-question-bank"
-sys.path.insert(0, str(SKILL / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts"))
 from validate_question_bank import validate_payload
 
 

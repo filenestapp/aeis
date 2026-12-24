@@ -7,6 +7,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from corpus import private_corpus
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_ROOT = REPO_ROOT / "scripts"
@@ -37,6 +39,7 @@ def load_pages(path: Path) -> list[PageText]:
 
 
 class LayoutTests(unittest.TestCase):
+    @private_corpus
     def test_recovers_page_116_detached_labels_with_render_coordinates(self) -> None:
         pages = load_pages(OCR_CACHE / "116.json")
         prepared = prepare_pages(pages, PDF_116)
@@ -53,10 +56,12 @@ class LayoutTests(unittest.TestCase):
         self.assertLessEqual(right, page.render_size[0])
         self.assertLessEqual(bottom, page.render_size[1])
 
+    @private_corpus
     def test_detects_terminal_four_up_solution_copy_in_1262(self) -> None:
         pages = load_pages(OCR_CACHE / "1262.json")
         self.assertEqual(detect_solution_copy_pages(pages), set(range(47, 57)))
 
+    @private_corpus
     def test_does_not_mark_existing_regression_baselines(self) -> None:
         cache_dir = REPO_ROOT / "data/exam_question_bank_review/.regression/ocr_pages"
         cache_paths = sorted(cache_dir.glob("*.json"))
@@ -65,6 +70,7 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(cache=path.name):
                 self.assertEqual(detect_solution_copy_pages(load_pages(path)), set())
 
+    @private_corpus
     def test_does_not_prepare_native_baseline_pages(self) -> None:
         cache_dir = REPO_ROOT / "data/exam_question_bank_review/.regression/ocr_pages"
         for path in sorted(cache_dir.glob("*.json")):

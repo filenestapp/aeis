@@ -1,13 +1,23 @@
-"""Exercise the actual merge SQL against temporary shadow tables."""
+"""Exercise the actual merge SQL against temporary shadow tables.
+
+Needs psql and TEST_DATABASE_URL, a migrated throwaway database.
+"""
+import os
 import subprocess
 import unittest
 from pathlib import Path
+
+from psycopg.conninfo import conninfo_to_dict
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class MergeSafetyTests(unittest.TestCase):
     def test_legacy_stage_rejected_and_verified_record_preserved(self):
+        url = os.environ.get('TEST_DATABASE_URL')
+        self.assertTrue(url, 'TEST_DATABASE_URL is not configured')
+        self.assertRegex(conninfo_to_dict(url).get('dbname', ''), r'(^|[_-])test([_-]|$)',
+                         'refusing to run against a database not named as a test database')
         setup = r"""
 \set ON_ERROR_STOP on
 \set import_id '11111111-1111-4111-8111-111111111111'
@@ -35,7 +45,7 @@ DO $$ BEGIN
    RAISE EXCEPTION 'Missing revision evidence'; END IF;
 END $$;
 """
-        result = subprocess.run(['psql','postgresql://localhost/schooldb','-X'],
+        result = subprocess.run(['psql',url,'-X'],
             input=setup + (ROOT/'scripts/merge_sgexam_question_bank.sql').read_text() + assertions,
             text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

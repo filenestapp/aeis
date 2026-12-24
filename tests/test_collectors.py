@@ -1,8 +1,10 @@
 import os
 import json
+import re
 from datetime import date
 
 import pytest
+from psycopg.conninfo import conninfo_to_dict
 
 from schooldb.collectors.moe import _level
 from schooldb.collectors.datagov import _geo_coordinates, _records, _value
@@ -118,6 +120,10 @@ def database(source: str) -> tuple[Database, int]:
     dsn = os.getenv("TEST_DATABASE_URL")
     if not dsn:
         pytest.skip("TEST_DATABASE_URL is not configured")
+    # The TRUNCATE below would empty a real school directory.
+    name = conninfo_to_dict(dsn).get("dbname", "")
+    if not re.search(r"(^|[_-])test([_-]|$)", name):
+        pytest.fail(f"refusing to truncate database {name!r}: its name must contain the word 'test'")
     db = Database(dsn)
     db.init()
     db.conn.execute(

@@ -13,6 +13,8 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+from corpus import private_corpus
+
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = json.loads((ROOT / "scripts/sgexam_v6_failure_corpus.json").read_text(encoding="utf-8"))
@@ -47,6 +49,7 @@ def source_pages(question: dict) -> set[int]:
     return pages
 
 
+@private_corpus
 class FailureCorpusTests(unittest.TestCase):
     def test_2030_chinese_ranges_dialogue_and_inline_options(self) -> None:
         spec, document = sample(2030), payload(2030)

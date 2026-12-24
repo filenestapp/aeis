@@ -42,13 +42,13 @@ ASSET_NAME_PAGE_RE = re.compile(r"-p-(\d+)(?:\.|$)")
 
 
 def load_validator() -> Any:
-    """Load the validator shipped with the SGExam question-bank skill."""
-    skill_scripts = Path.home() / ".codex" / "skills" / "sgexam-question-bank" / "scripts"
-    sys.path.insert(0, str(skill_scripts))
+    """Load the validator kept beside this script."""
+    scripts = Path(__file__).resolve().parent
+    sys.path.insert(0, str(scripts))
     try:
         from validate_question_bank import validate_payload
     except ImportError as exc:  # pragma: no cover - environment diagnostic
-        raise RuntimeError(f"cannot load SGExam validator from {skill_scripts}") from exc
+        raise RuntimeError(f"cannot load SGExam validator from {scripts}") from exc
     return validate_payload
 
 

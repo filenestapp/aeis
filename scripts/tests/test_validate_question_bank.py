@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 
-VALIDATOR_PATH = Path("/Users/USER/.codex/skills/sgexam-question-bank/scripts/validate_question_bank.py")
+VALIDATOR_PATH = Path(__file__).resolve().parents[1] / "validate_question_bank.py"
 SPEC = importlib.util.spec_from_file_location("validate_question_bank", VALIDATOR_PATH)
 assert SPEC and SPEC.loader
 VALIDATOR = importlib.util.module_from_spec(SPEC)

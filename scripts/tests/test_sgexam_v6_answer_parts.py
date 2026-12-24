@@ -7,6 +7,8 @@ import json
 import unittest
 from pathlib import Path
 
+from corpus import private_corpus
+
 
 ROOT = Path(__file__).resolve().parents[2]
 HELPER_PATH = ROOT / "scripts" / "sgexam_answer_parts.py"
@@ -55,6 +57,7 @@ class AnswerPartsTest(unittest.TestCase):
         self.assertEqual(actual["32"][0]["label"], "a")
         self.assertEqual(actual["32"][0]["value"], "Structured answer")
 
+    @private_corpus
     def test_cached_1571_answer_pages_have_all_expected_parents_and_visual_parts(self) -> None:
         cache_path = ROOT / "data/exam_question_bank_review/.ocr_cache/1571.json"
         pages = json.loads(cache_path.read_text(encoding="utf-8"))
