@@ -109,7 +109,7 @@ DATABASE_URL=postgresql://localhost/schooldb schooldb collect moe-schools
 
 ### 3.3 测试
 
-命令和测试库的准备见 README“验证”一节；CI 见 `.github/workflows/ci.yml`（2026-12-24 新增，尚未在 GitHub 上运行过）。Playwright 需要前后端运行：`cd web && npm run e2e`，不在 CI 里。
+命令和测试库的准备见 README“验证”一节；CI 见 `.github/workflows/ci.yml`（2026-12-24 新增，尚无有效运行结果，见 7.1）。Playwright 需要前后端运行：`cd web && npm run e2e`，不在 CI 里。
 
 **不要**对开发库运行测试：采集器测试会 `TRUNCATE` 学校相关的表。2026-12-24 起，Go、采集器和题库合并测试都会拒绝库名不含 `test` 的数据库。当前开发库中有 624 个 users、459 个 students，**推测**大部分是以前的测试残留，未逐一核实。
 
@@ -221,8 +221,8 @@ sgexam-papers sgexam-pdfs all
 
 ### 7.1 仓库与流程
 
-- 2026-11-10 起项目根目录是 git 仓库（分支 `main`，**尚无远程仓库**）。`web/` 原为独立仓库，其 8 个提交已合并进根仓库历史（查看：`git log 6969b43^2`）；原 `web/.git` 备份在 `../aeis-web-git-backup-20261110`，确认无误后可删除。`.gitignore` 排除 `data/`、`backups/`、`output/`、`tmp/`、`.env*`（保留 `.env.example`）、QA 截图与构建产物。接手人需要创建远程仓库并推送。
-- CI 工作流已写好但还没有在 GitHub 上运行过；没有生产部署配置（只有 `compose.yaml` 与各 Dockerfile）。
+- 2026-11-10 起项目根目录是 git 仓库（分支 `main`），2026-12-24 起远程为私有仓库 `github.com/filenestapp/aeis`。`web/` 原为独立仓库，其 8 个提交已合并进根仓库历史（查看：`git log 6969b43^2`）；原 `web/.git` 备份在 `../aeis-web-git-backup-20261110`，确认无误后可删除。`.gitignore` 排除 `data/`、`backups/`、`output/`、`tmp/`、`.env*`（保留 `.env.example`）、QA 截图与构建产物。
+- CI 工作流在推送时触发，但 2026-12-24 因 `filenestapp` 账号的 GitHub 账单问题，任务没有启动，尚无有效结果；没有生产部署配置（只有 `compose.yaml` 与各 Dockerfile）。
 - `db/migrations/` 有两个 `033_*`（`033_repair_private_institution_coordinates.sql`、`033_saved_comparisons.sql`），执行顺序依赖文件名排序，后续新增迁移从 `060` 开始编号。
 - `web/README.md` 仍是 create-next-app 模板。
 - `web/AGENTS.md`：本项目使用的 Next.js 16 存在破坏性变更，改代码前先读 `web/node_modules/next/dist/docs/`。

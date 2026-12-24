@@ -105,3 +105,20 @@ jobs:
       # repository; run them locally before changing the parser.
       - name: Question-bank pipeline
         run: python -m pytest scripts/tests -q -m 'not private_corpus'
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [migrate, rag-migrate, api, web, collector]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose --profile tools build ${{ matrix.service }}
+      - name: Migrate an empty database twice
+        if: endsWith(matrix.service, 'migrate')
+        run: |
+          docker compose run --rm ${{ matrix.service }}
+          docker compose run --rm ${{ matrix.service }} | tee second-run.log
+          grep -qx 'up to date' second-run.log
