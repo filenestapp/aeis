@@ -462,6 +462,11 @@ func deleteFamilyData(ctx context.Context, tx pgx.Tx, familyID, currentJobID str
 	if _, err := tx.Exec(ctx, `DELETE FROM saved_comparisons WHERE family_id = $1::uuid`, familyID); err != nil {
 		return nil, err
 	}
+	// Follows recorded under this family, for every member. Follows a member
+	// made in another family stay.
+	if _, err := tx.Exec(ctx, `DELETE FROM school_follows WHERE family_id = $1::uuid`, familyID); err != nil {
+		return nil, err
+	}
 	if _, err := tx.Exec(ctx, `UPDATE families SET status = 'deleted', display_name = 'Deleted family', updated_at = now() WHERE id = $1::uuid`, familyID); err != nil {
 		return nil, err
 	}

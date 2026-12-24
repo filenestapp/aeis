@@ -66,7 +66,7 @@ export const familyContent = {
   deleteStudent: "Delete student data",
   deleting: "Deleting…",
   deleteFamily: "Delete entire family",
-  deleteFamilyConfirm: "Deleting the family removes all student, planning, and learning records. Continue?",
+  deleteFamilyConfirm: "Deleting the family removes all student, planning, and learning records, plus the schools members followed in this family and their reminders. Sign-in accounts are kept. Continue?",
   deleteStudentConfirm: "Deleting this student removes the profile, planning, and learning records. Continue?",
   noStudents: "There are no student profiles available to delete.",
   privacyJobSuccess: "Privacy action completed.",

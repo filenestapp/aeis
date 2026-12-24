@@ -66,7 +66,7 @@ export const familyContent = {
   deleteStudent: "删除学生数据",
   deleting: "正在删除…",
   deleteFamily: "删除整个家庭",
-  deleteFamilyConfirm: "删除家庭会移除全部学生、规划和学习记录。确定继续吗？",
+  deleteFamilyConfirm: "删除家庭会移除全部学生、规划和学习记录，以及成员在这个家庭里关注的学校和报名提醒。登录账号会保留。确定继续吗？",
   deleteStudentConfirm: "删除后将移除该学生的档案、规划和学习记录。确定继续吗？",
   noStudents: "当前没有可删除的学生档案。",
   privacyJobSuccess: "隐私操作已完成。",

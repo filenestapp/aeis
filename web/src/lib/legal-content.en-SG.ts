@@ -61,8 +61,8 @@ export const legalContent: LegalContent = {
       ] },
       { id: "analytics", title: "Cookies and analytics", blocks: [
         "Necessary cookies: a sign-in session cookie (30 days) and, during Google sign-in, two temporary cookies that last up to 10 minutes. Your analytics choice is saved in your browser.",
-        "Google Analytics and Microsoft Clarity load only after you choose “Accept”. They use their own cookies and record pages visited and events such as searching for, viewing, comparing or following a school, signing in and registering. Clarity also records clicks and scrolling on the page.",
-        "Once you agree, these tools also run on signed-in pages. You can choose again at any time under “Analytics settings” in the footer.",
+        "Google Analytics and Microsoft Clarity load only after you choose “Accept”. They use their own cookies and record pages visited and events such as searching for, viewing or comparing a school and choosing to sign in. Clarity also records clicks and scrolling on the page.",
+        "Even after you agree, these tools do not load on sign-in, registration, invitation, email verification or profile set-up pages, or on any page while you are signed in. When signed out, you can choose again at any time under “Analytics settings” in the footer of public pages.",
       ] },
       { id: "retention", title: "How long we keep it", blocks: [
         [
@@ -75,8 +75,8 @@ export const legalContent: LegalContent = {
       { id: "rights", title: "Access, export, correction and deletion", blocks: [
         "Correction: you can edit the student profile yourself.",
         "Export: the family administrator can export the family, members, student profiles, consent records, plans, tasks and learning records. The self-service export does not currently include mistake records, worksheet photos, followed schools, account and Google sign-in data, sessions or audit records. Contact us if you need these.",
-        "Deletion: the family administrator can delete a student profile or the whole family space. Deleting the family space removes student profiles, goals, plans, consent records, notification settings, memberships, invitations and saved comparisons.",
-        "Self-service deletion does not remove the sign-in account itself (email, password hash, Google data), followed schools, audit records, or some request results held to handle repeated submissions. Contact us to have these deleted.",
+        "Deletion: the family administrator can delete a student profile or the whole family space. Deleting the family space removes student profiles, goals, plans, consent records, notification settings, memberships, invitations, saved comparisons, and the schools members followed in that family with their reminder records. If you also belong to another family, schools you followed there are kept.",
+        "The website does not currently let you delete your sign-in account yourself. Self-service deletion does not remove the sign-in account (email, password hash, Google data), session and sign-in request records, audit records, or some request results held to handle repeated submissions. Contact us to have these deleted.",
         "Withdrawing consent: deleting a student profile stops our further use of it. You can also contact us to withdraw consent, but the related features will then stop working.",
         "Send requests to {{dataProtectionContact}} from your registered email address so that we can verify who you are.",
       ] },
