@@ -4,26 +4,17 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/example/sg-school-db/api/internal/auth"
 	"github.com/example/sg-school-db/api/internal/family"
 	"github.com/example/sg-school-db/api/internal/student"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestTaskLearningExecutionAndIndependentDiagnostic(t *testing.T) {
-	databaseURL := os.Getenv("TEST_DATABASE_URL")
-	if databaseURL == "" {
-		t.Skip("TEST_DATABASE_URL is not configured")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, databaseURL)
-	if err != nil {
-		t.Fatal(err)
-	}
+	pool := openTestDatabase(t)
 	defer pool.Close()
 	families := family.NewService(pool)
 	authService, err := auth.NewService(pool, auth.Config{DevMode: true, JWTSecret: "execution-test-secret-at-least-32-characters", JWTIssuer: "execution-test", JWTAudience: "execution-web", HashPepper: "execution-test-pepper"}, families)

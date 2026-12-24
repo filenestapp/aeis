@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 	"testing"
 	"time"
@@ -12,18 +11,10 @@ import (
 	"github.com/example/sg-school-db/api/internal/auth"
 	"github.com/example/sg-school-db/api/internal/family"
 	"github.com/example/sg-school-db/api/internal/student"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestPlanningGoalAndImmutablePlanLifecycle(t *testing.T) {
-	databaseURL := os.Getenv("TEST_DATABASE_URL")
-	if databaseURL == "" {
-		t.Skip("TEST_DATABASE_URL is not configured")
-	}
-	pool, err := pgxpool.New(context.Background(), databaseURL)
-	if err != nil {
-		t.Fatalf("create test database pool: %v", err)
-	}
+	pool := openTestDatabase(t)
 	defer pool.Close()
 
 	familyService := family.NewService(pool)
@@ -236,9 +227,18 @@ func TestPlanningGoalAndImmutablePlanLifecycle(t *testing.T) {
 	if learningSessionPayload.Data.ID == "" || len(learningSessionPayload.Data.Attempts) != 3 {
 		t.Fatalf("unexpected learning session: %#v", learningSessionPayload.Data)
 	}
-	answers := []map[string]any{{"value": 24}, {"value": "A"}, {"value": 0.25}}
-	for index, answer := range answers {
-		answerResponse := performJSONRequestWithHeaders(t, handler, http.MethodPatch, "/api/v1/learning/attempts/"+learningSessionPayload.Data.Attempts[index].ID, map[string]any{"response": answer}, token, map[string]string{"Idempotency-Key": fmt.Sprintf("planning-learning-answer-%d", index+1)})
+	// Which questions a diagnostic picks depends on the published content, so
+	// answer the ones it returned rather than assuming a fixed set.
+	for index, attempt := range learningSessionPayload.Data.Attempts {
+		var correct any
+		if err := pool.QueryRow(context.Background(), `
+			SELECT qv.answer_json->'value' FROM learning_attempts la
+			JOIN question_versions qv ON qv.id = la.question_version_id
+			WHERE la.id = $1::uuid`, attempt.ID).Scan(&correct); err != nil {
+			t.Fatalf("read the answer to question %d: %v", index+1, err)
+		}
+		answer := map[string]any{"value": correct}
+		answerResponse := performJSONRequestWithHeaders(t, handler, http.MethodPatch, "/api/v1/learning/attempts/"+attempt.ID, map[string]any{"response": answer}, token, map[string]string{"Idempotency-Key": fmt.Sprintf("planning-learning-answer-%d", index+1)})
 		if answerResponse.Code != http.StatusOK {
 			t.Fatalf("learning answer %d status = %d, body = %s", index+1, answerResponse.Code, answerResponse.Body.String())
 		}
@@ -297,17 +297,36 @@ func TestPlanningGoalAndImmutablePlanLifecycle(t *testing.T) {
 				State        string `json:"state"`
 				AttemptCount int    `json:"attemptCount"`
 			} `json:"mastery"`
-			RecommendedPractice *struct {
-				NodeKey string `json:"nodeKey"`
-			} `json:"recommendedPractice"`
+			StudyPlan struct {
+				AssessedSkills int `json:"assessedSkills"`
+				Actions        []struct {
+					NodeKey     string `json:"nodeKey"`
+					SessionType string `json:"sessionType"`
+				} `json:"actions"`
+			} `json:"studyPlan"`
 			AvailableSubjects []struct {
 				Subject string `json:"subject"`
 			} `json:"availableSubjects"`
 		} `json:"data"`
 	}
 	decodeRecorderJSON(t, learningHome, &learningHomePayload)
-	if len(learningHomePayload.Data.Mastery) != 3 || learningHomePayload.Data.RecommendedPractice == nil || len(learningHomePayload.Data.AvailableSubjects) < 3 {
+	// Skills without evidence stay visible, and the study plan covers them
+	// before it returns to the three skills just answered correctly.
+	assessed := map[string]bool{}
+	for _, item := range learningHomePayload.Data.Mastery {
+		switch {
+		case item.AttemptCount == 1 && item.State == "developing":
+			assessed[item.NodeKey] = true
+		case item.AttemptCount != 0 || item.State != "unseen":
+			t.Fatalf("unexpected mastery: %#v", item)
+		}
+	}
+	studyPlan := learningHomePayload.Data.StudyPlan
+	if len(assessed) != 3 || studyPlan.AssessedSkills != 3 || len(studyPlan.Actions) == 0 || len(learningHomePayload.Data.AvailableSubjects) < 3 {
 		t.Fatalf("unexpected mastery home: %#v", learningHomePayload.Data)
+	}
+	if first := studyPlan.Actions[0]; first.SessionType != "diagnostic" || assessed[first.NodeKey] {
+		t.Fatalf("the study plan should start with an unassessed skill: %#v", studyPlan.Actions)
 	}
 	subjects := map[string]bool{}
 	for _, item := range learningHomePayload.Data.AvailableSubjects {

@@ -10,14 +10,12 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/example/sg-school-db/api/internal/auth"
 	"github.com/example/sg-school-db/api/internal/family"
 	"github.com/example/sg-school-db/api/internal/student"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestStudyPlanPrioritiesAndBudget(t *testing.T) {
@@ -67,15 +65,8 @@ func TestPhotoValidationAndProviderOutput(t *testing.T) {
 }
 
 func TestLearningEvidenceMockAndPhotoLifecycle(t *testing.T) {
-	url := os.Getenv("TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("TEST_DATABASE_URL is not configured")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, url)
-	if err != nil {
-		t.Fatal(err)
-	}
+	pool := openTestDatabase(t)
 	t.Cleanup(pool.Close)
 	calls := 0
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

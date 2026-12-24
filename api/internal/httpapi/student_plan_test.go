@@ -5,14 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/example/sg-school-db/api/internal/auth"
 	"github.com/example/sg-school-db/api/internal/family"
 	"github.com/example/sg-school-db/api/internal/student"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestPreparationPlanPreservesUnknownScore(t *testing.T) {
@@ -29,14 +27,7 @@ func TestPreparationPlanPreservesUnknownScore(t *testing.T) {
 }
 
 func TestStudentPreparationToSchoolPlanLifecycle(t *testing.T) {
-	databaseURL := os.Getenv("TEST_DATABASE_URL")
-	if databaseURL == "" {
-		t.Skip("TEST_DATABASE_URL is not configured")
-	}
-	pool, err := pgxpool.New(context.Background(), databaseURL)
-	if err != nil {
-		t.Fatal(err)
-	}
+	pool := openTestDatabase(t)
 	defer pool.Close()
 	families := family.NewService(pool)
 	authService, err := auth.NewService(pool, auth.Config{
@@ -163,15 +154,8 @@ func TestStudentPreparationToSchoolPlanLifecycle(t *testing.T) {
 	}
 }
 
-func TestHwaChongBufferedTargetFromRealDataset(t *testing.T) {
-	databaseURL := os.Getenv("TEST_DATABASE_URL")
-	if databaseURL == "" {
-		t.Skip("TEST_DATABASE_URL is not configured")
-	}
-	pool, err := pgxpool.New(context.Background(), databaseURL)
-	if err != nil {
-		t.Fatal(err)
-	}
+func TestHwaChongBufferedTarget(t *testing.T) {
+	pool := openTestDatabase(t)
 	defer pool.Close()
 	a := &API{db: pool}
 	for _, citizenship := range []string{"singapore_citizen", "permanent_resident", "international_student"} {
@@ -221,14 +205,7 @@ func TestStudentGenderIsValidatedForPlanning(t *testing.T) {
 }
 
 func TestGenderFiltersRecommendationCandidatesAndFlagsIncompatibleTarget(t *testing.T) {
-	databaseURL := os.Getenv("TEST_DATABASE_URL")
-	if databaseURL == "" {
-		t.Skip("TEST_DATABASE_URL is not configured")
-	}
-	pool, err := pgxpool.New(context.Background(), databaseURL)
-	if err != nil {
-		t.Fatal(err)
-	}
+	pool := openTestDatabase(t)
 	defer pool.Close()
 	a := &API{db: pool}
 	for _, gender := range []string{"male", "female", "other"} {

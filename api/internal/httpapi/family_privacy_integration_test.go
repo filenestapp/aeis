@@ -1,29 +1,19 @@
 package httpapi
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/example/sg-school-db/api/internal/auth"
 	"github.com/example/sg-school-db/api/internal/family"
 	"github.com/example/sg-school-db/api/internal/student"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestFamilyPrivacyExportAndDeleteStudent(t *testing.T) {
-	databaseURL := os.Getenv("TEST_DATABASE_URL")
-	if databaseURL == "" {
-		t.Skip("TEST_DATABASE_URL is not configured")
-	}
-	pool, err := pgxpool.New(context.Background(), databaseURL)
-	if err != nil {
-		t.Fatalf("create test database pool: %v", err)
-	}
+	pool := openTestDatabase(t)
 	defer pool.Close()
 
 	familyService := family.NewService(pool)
