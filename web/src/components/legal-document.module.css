@@ -1,0 +1,20 @@
+.draft { margin-top: 16px; padding: 14px 18px; border: 2px dashed #c54624; background: #fff3ec; color: #7a3a26; line-height: 1.6; }
+.draft p { margin: 4px 0 0; }
+.unconfirmed { padding: 1px 5px; border-radius: 4px; background: #ffe2b8; color: #6d3b00; font-weight: 700; }
+
+.layout { display: grid; grid-template-columns: 220px minmax(0, 720px); gap: 48px; align-items: start; }
+.contents { position: sticky; top: 96px; font-size: .88rem; }
+.contents ol { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.contents a { display: block; padding: 5px 0; color: var(--muted); }
+.contents a:hover { color: var(--jade); text-decoration: underline; }
+
+.body section { padding-bottom: 26px; scroll-margin-top: 96px; }
+.body h2 { margin: 0 0 10px; color: var(--ink); font: 700 1.4rem/1.35 "Noto Serif SC", "Songti SC", serif; }
+.body p, .body li { line-height: 1.8; overflow-wrap: anywhere; }
+.body p { margin: 0 0 12px; }
+.body ul { display: grid; gap: 7px; margin: 0 0 14px; padding-left: 1.25em; list-style: disc; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .contents { position: static; padding: 14px 16px; border: 1px solid var(--line); }
+}

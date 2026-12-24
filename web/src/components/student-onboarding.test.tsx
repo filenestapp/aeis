@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LegalPolicyProvider } from "@/components/legal-provider";
 import { StudentOnboarding } from "@/components/student-onboarding";
 import type { StudentProfile } from "@/lib/student-contract";
 
@@ -56,6 +57,20 @@ describe("StudentOnboarding", () => {
         consent: { accepted: true, policyVersion: "2026-08-16" },
       }),
     }));
+  });
+
+  it("records the published policy version", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: profile() }), { status: 201, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<LegalPolicyProvider policy={{ published: true, policyVersion: "2027-01-05" }}><StudentOnboarding atLimit={false} /></LegalPolicyProvider>);
+
+    expect(screen.getByRole("link", { name: "隐私政策" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("学生称呼"), { target: { value: "Child One" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: /继续：学习阶段/ }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).consent).toEqual({ accepted: true, policyVersion: "2027-01-05" });
   });
 
   it("saves blank location and result fields as explicit unknown values", async () => {

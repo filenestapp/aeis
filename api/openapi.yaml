@@ -648,7 +648,7 @@ paths:
                   additionalProperties: false
                   properties:
                     accepted: { type: boolean, const: true }
-                    policyVersion: { type: string, const: "2026-08-16" }
+                    policyVersion: { type: string, format: date, example: "2026-08-16", description: "Must equal the version the API is configured with: LEGAL_POLICY_VERSION, or 2026-08-16 when that is empty" }
       responses:
         "201": { description: Student profile draft created }
         "400": { description: Invalid profile or missing consent/idempotency key }

@@ -81,6 +81,10 @@ func main() {
 	}
 	familyService.ConfigureMailer(emailSender, siteURL, devAuth)
 	studentService := student.NewService(pool, familyService)
+	if err := studentService.ConfigurePolicyVersion(os.Getenv("LEGAL_POLICY_VERSION")); err != nil {
+		slog.Error("configure LEGAL_POLICY_VERSION", "error", err)
+		os.Exit(1)
+	}
 	authService, err := auth.NewService(pool, auth.Config{
 		DevMode:            devAuth,
 		JWTSecret:          os.Getenv("AUTH_JWT_SECRET"),

@@ -15,6 +15,8 @@ type Service struct {
 	db     *pgxpool.Pool
 	family *family.Service
 	now    func() time.Time
+	// policyVersion is the privacy policy version a new consent must name.
+	policyVersion string
 }
 
 type FieldDTO struct {
@@ -57,7 +59,18 @@ type ListDTO struct {
 }
 
 func NewService(db *pgxpool.Pool, familyService *family.Service) *Service {
-	return &Service{db: db, family: familyService, now: time.Now}
+	return &Service{db: db, family: familyService, now: time.Now, policyVersion: unpublishedPolicyVersion}
+}
+
+// ConfigurePolicyVersion sets the published privacy policy version. It must
+// match the version the web service shows; an empty value means not published.
+func (s *Service) ConfigurePolicyVersion(value string) error {
+	version, err := normalizePolicyVersion(value)
+	if err != nil {
+		return err
+	}
+	s.policyVersion = version
+	return nil
 }
 
 func (s *Service) currentFamily(ctx context.Context, userID string) (family.FamilyDTO, error) {

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { AppChrome } from "@/components/app-chrome";
 import { JsonLd } from "@/components/json-ld";
 import { resolveCurrentContext } from "@/lib/auth-session";
+import { resolveLegalPolicy } from "@/lib/legal-policy";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getSiteMetadataContent } from "@/lib/site-metadata-content";
 import { SITE_URL } from "@/lib/site";
@@ -37,7 +38,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
         <JsonLd data={[organization, website]} />
-        <AppChrome context={context} locale={locale} analytics={{ gaId: process.env.GA_MEASUREMENT_ID, clarityId: process.env.CLARITY_PROJECT_ID }}>{children}</AppChrome>
+        <AppChrome context={context} locale={locale} legal={resolveLegalPolicy()} analytics={{ gaId: process.env.GA_MEASUREMENT_ID, clarityId: process.env.CLARITY_PROJECT_ID }}>{children}</AppChrome>
       </body>
     </html>
   );

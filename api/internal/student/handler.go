@@ -153,7 +153,7 @@ func (s *Service) handleCreate(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, r, http.StatusBadRequest, "STUDENT_DISPLAY_NAME_INVALID", "Enter a student display name")
 		return
 	}
-	if !input.Consent.Accepted || input.Consent.PolicyVersion != profileConsentPolicyVersion {
+	if !input.Consent.Accepted || input.Consent.PolicyVersion != s.policyVersion {
 		httpx.WriteError(w, r, http.StatusBadRequest, "STUDENT_PROFILE_CONSENT_REQUIRED", "Current student profile consent is required")
 		return
 	}
@@ -230,7 +230,7 @@ func (s *Service) handleCreate(w http.ResponseWriter, r *http.Request) {
 	_, err = tx.Exec(r.Context(), `
 		INSERT INTO consents(family_id, student_id, purpose, policy_version, status, decided_by_user_id, granted_at)
 		VALUES ($1::uuid, $2::uuid, 'student_profile_service', $3, 'granted', $4::uuid, $5)`,
-		currentFamily.ID, studentID, profileConsentPolicyVersion, principal.User.ID, s.now().UTC())
+		currentFamily.ID, studentID, s.policyVersion, principal.User.ID, s.now().UTC())
 	if err != nil {
 		httpx.WriteError(w, r, http.StatusServiceUnavailable, "STUDENT_SERVICE_UNAVAILABLE", "Student profiles are temporarily unavailable")
 		return

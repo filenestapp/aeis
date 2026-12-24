@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle, EnvelopeSimple, GoogleLogo, LockKey, ShieldCheck, SpinnerGap, UsersThree, WarningCircle } from "@phosphor-icons/react";
+import { LegalAccountNotice } from "@/components/legal-provider";
 import { useLocale } from "@/components/locale-provider";
 import type { ChallengeResponse } from "@/lib/auth-contract";
 import { isAPIError } from "@/lib/auth-contract";
@@ -131,5 +132,6 @@ export function LoginForm({ nextPath = "", initialError = "" }: { nextPath?: str
     <p className={styles.registerPrompt}>{content.registerPrompt}<Link href={withNext(localizedPath(locale, "/register"), nextPath)}>{content.registerLink}<ArrowRight size={15} /></Link></p>
     <section className={styles.inviteNote}><UsersThree size={24} weight="duotone" /><div><strong>{content.inviteTitle}</strong><p>{content.inviteBody}</p></div></section>
     <p className={styles.securityNote}><ShieldCheck size={16} />{content.securityNote}</p>
+    <LegalAccountNotice className={styles.securityNote} />
   </>;
 }

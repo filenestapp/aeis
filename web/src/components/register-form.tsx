@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { track } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, EnvelopeSimple, GoogleLogo, Key, SpinnerGap, WarningCircle } from "@phosphor-icons/react";
+import { LegalAccountNotice } from "@/components/legal-provider";
 import { useLocale } from "@/components/locale-provider";
 import { isAPIError } from "@/lib/auth-contract";
 import { getRegisterContent } from "@/lib/register-content";
@@ -117,5 +118,6 @@ export function RegisterForm({ nextPath = "", initialError = "" }: { nextPath?: 
     <p className={styles.providerNote}>{content.googleNote}</p>
     <p className={styles.registerPrompt}><Link href={withNext(localizedPath(locale, "/login"), nextPath)}><ArrowLeft size={15} />{content.login}</Link></p>
     <p className={styles.securityNote}>{content.privacy}</p>
+    <LegalAccountNotice className={styles.securityNote} />
   </>;
 }

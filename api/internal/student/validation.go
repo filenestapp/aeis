@@ -6,9 +6,12 @@ import (
 	"errors"
 	"regexp"
 	"strings"
+	"time"
 )
 
-const profileConsentPolicyVersion = "2026-08-16"
+// unpublishedPolicyVersion is recorded for consent given before the privacy
+// policy and terms are published.
+const unpublishedPolicyVersion = "2026-08-16"
 
 var postalCodePattern = regexp.MustCompile(`^[0-9]{6}$`)
 
@@ -16,6 +19,19 @@ type fieldInput struct {
 	Key    string          `json:"key"`
 	Status string          `json:"status"`
 	Value  json.RawMessage `json:"value,omitempty"`
+}
+
+// normalizePolicyVersion returns the version consent must name. An empty value
+// means the documents are not published.
+func normalizePolicyVersion(value string) (string, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return unpublishedPolicyVersion, nil
+	}
+	if _, err := time.Parse(time.DateOnly, value); err != nil {
+		return "", errors.New("policy version must be a date in YYYY-MM-DD form")
+	}
+	return value, nil
 }
 
 func normalizeDisplayName(value string) (string, error) {
