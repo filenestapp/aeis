@@ -13,6 +13,10 @@ type Evidence = {
   title: string;
   heading?: string;
   excerpt: string;
+  year?: number;
+  publishedOn?: string;
+  retrievedAt?: string;
+  rules?: "before_2027" | "from_2027" | "check_year";
   metadata: Record<string, unknown>;
 };
 
@@ -28,6 +32,16 @@ function fallbackMessage(code: AnswerData["fallbackCode"], content: ReturnType<t
   if (code === "RETRIEVAL_UNAVAILABLE") return content.retrievalUnavailable;
   if (code === "GENERATION_UNGROUNDED") return content.generationUngrounded;
   return content.generationUnavailable;
+}
+
+/** When a source is from, and for P1 material which registration rules it describes. */
+function evidenceDating(item: Evidence, content: ReturnType<typeof getAssistantContent>) {
+  const parts: string[] = [];
+  if (item.year) parts.push(`${content.dataYear}: ${item.year}`);
+  if (item.publishedOn) parts.push(`${content.publishedOn}: ${item.publishedOn}`);
+  else if (item.retrievedAt) parts.push(`${content.collectedOn}: ${item.retrievedAt.slice(0, 10)}`);
+  if (item.rules) parts.push(content.rules[item.rules]);
+  return parts.join(" · ");
 }
 
 export function PublicAiAssistant() {
@@ -90,7 +104,7 @@ export function PublicAiAssistant() {
         <ol>
           {answer.evidence.map((item) => <li key={item.id}>
             <span className={styles.sourceID}>{item.id}</span>
-            <div><strong>{item.title}</strong>{item.heading && <small>{item.heading}</small>}<p>{item.excerpt}</p><span>{content.sourceLanguage}: {item.sourceLocale}</span>{item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noreferrer">{content.sourceLink} <ArrowUpRight size={14} /></a>}</div>
+            <div><strong>{item.title}</strong>{item.heading && <small>{item.heading}</small>}{evidenceDating(item, content) && <small>{evidenceDating(item, content)}</small>}<p>{item.excerpt}</p><span>{content.sourceLanguage}: {item.sourceLocale}</span>{item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noreferrer">{content.sourceLink} <ArrowUpRight size={14} /></a>}</div>
           </li>)}
         </ol>
       </section>}

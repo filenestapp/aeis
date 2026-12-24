@@ -113,6 +113,9 @@ func (s *Service) generateAnswer(ctx context.Context, query, locale string, evid
 				"You are a Singapore education information assistant.",
 				"Answer directly in " + language + ".",
 				"Every factual claim must include one or more adjacent source IDs such as [S1].",
+				"State the year of every figure and rule you use.",
+				"P1 registration rules changed: a source marked OLD rules never describes registration in 2027 or later, so name its year and do not present it as current. For 2027 or later use sources marked new rules.",
+				"The registration exercise is held the year before a child enters P1: the 2027 exercise is for P1 in 2028. If a question about 2027 is ambiguous, say which one you mean.",
 				"Use only the supplied source IDs. If evidence is insufficient, say so without guessing.",
 				"Return one JSON object with exactly answer and sources. sources must contain only cited source IDs.",
 			}, " ")},
@@ -160,13 +163,14 @@ func (s *Service) generateAnswer(ctx context.Context, query, locale string, evid
 func formatEvidence(evidence []Evidence) string {
 	parts := make([]string, 0, len(evidence))
 	for _, item := range evidence {
-		parts = append(parts, strings.Join([]string{
+		lines := []string{
 			"<source id=\"" + item.ID + "\">",
 			"title: " + item.Title,
 			"language: " + item.SourceLocale,
-			"excerpt: " + item.Excerpt,
-			"</source>",
-		}, "\n"))
+		}
+		lines = append(lines, evidenceDating(item)...)
+		lines = append(lines, "excerpt: "+item.Excerpt, "</source>")
+		parts = append(parts, strings.Join(lines, "\n"))
 	}
 	return strings.Join(parts, "\n\n")
 }

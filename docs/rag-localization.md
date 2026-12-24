@@ -87,3 +87,12 @@ Retrieved excerpts are treated as untrusted input. The answer model is asked to
 answer only from cited source IDs, and the service validates those citations
 before returning generated text. Retrieval traces store a normalized query hash
 and aggregate counts/latency, never the user question itself.
+
+P1 registration rules changed in the 2027 exercise (P1 in 2028). For these
+questions `api/internal/rag/p1_rules.go` puts a summary of MOE's announcement,
+linked to MOE, ahead of the retrieved sources. It is compiled into the API, so
+it needs no index or embedding. Every source also carries `year`,
+`publishedOn` and `rules` (`before_2027`, `from_2027` or `check_year`), derived
+at query time from the stored metadata, URL and collection date. The page shows
+them and the answer model receives them. The facts must stay equal to
+`web/src/lib/p1-rule-change-facts.ts`; a Go test compares the two.

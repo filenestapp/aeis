@@ -48,6 +48,9 @@ type Evidence struct {
 	Excerpt          string         `json:"excerpt"`
 	Metadata         map[string]any `json:"metadata"`
 	RetrievedAt      *time.Time     `json:"retrievedAt,omitempty"`
+	Year             int            `json:"year,omitempty"`
+	PublishedOn      string         `json:"publishedOn,omitempty"`
+	Rules            string         `json:"rules,omitempty"`
 	Score            float64        `json:"-"`
 }
 
@@ -91,7 +94,7 @@ func (s *Service) SearchPublicCorpus(ctx context.Context, pool *pgxpool.Pool, re
 		}
 	}
 
-	fused := fuseCandidates(semantic, lexical, limit)
+	fused := withP1Rules(query, locale, fuseCandidates(semantic, lexical, limit), limit)
 	result := SearchResult{
 		Evidence:      fused,
 		EmbeddingUsed: embeddingUsed,
