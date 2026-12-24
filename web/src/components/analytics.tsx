@@ -4,6 +4,7 @@ import Script from "next/script";
 import { useEffect, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { ANALYTICS_CONSENT_KEY } from "@/lib/analytics";
+import { fullPageLoad, trackersLoaded } from "@/lib/analytics-boundary";
 import styles from "./analytics.module.css";
 
 type Consent = "granted" | "denied" | "unset" | "unknown";
@@ -69,12 +70,16 @@ export function Analytics({ gaId, clarityId }: Readonly<{ gaId?: string; clarity
   </>;
 }
 
-/** Clears the stored choice so the banner asks again (footer link). */
+/**
+ * Clears the stored choice so the banner asks again (footer link). Scripts that
+ * already loaded only stop when the page is replaced, so reload in that case.
+ */
 export function resetAnalyticsConsent() {
   try {
     window.localStorage.removeItem(ANALYTICS_CONSENT_KEY);
   } catch {
     // Nothing stored.
   }
+  if (trackersLoaded()) { fullPageLoad.again(); return; }
   window.dispatchEvent(new Event("bestschool:analytics-consent-reset"));
 }

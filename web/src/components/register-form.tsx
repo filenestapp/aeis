@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { track } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, EnvelopeSimple, GoogleLogo, Key, SpinnerGap, WarningCircle } from "@phosphor-icons/react";
 import { LegalAccountNotice } from "@/components/legal-provider";
@@ -79,7 +78,6 @@ export function RegisterForm({ nextPath = "", initialError = "" }: { nextPath?: 
         if (isAPIError(payload) && payload.error.code === "AUTH_PASSWORD_WEAK") throw new Error("weak_password");
         throw new Error("generic");
       }
-      track("sign_up_complete");
       router.replace(safeNextPath(nextPath));
       router.refresh();
     } catch (error) {

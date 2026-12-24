@@ -40,7 +40,6 @@ export function FollowSchoolButton({ slug, level, className }: Readonly<{ slug: 
     if (result.status === "error") { setState("error"); return; }
     setRemindersEnabled(result.data.remindersEnabled);
     setState(follow ? "following" : "idle");
-    if (follow) track("school_follow", { school: slug, level });
   }
 
   const hint = state === "following" && remindsForP1 && !remindersEnabled ? content.remindersOff : remindsForP1 ? content.primaryHint : content.otherHint;

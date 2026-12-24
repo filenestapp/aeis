@@ -1,17 +1,17 @@
 /**
  * Funnel events for Google Analytics 4 and Microsoft Clarity. Both scripts
  * load only after the visitor accepts analytics cookies (see
- * components/analytics.tsx); before that, and when no IDs are configured,
- * track() does nothing.
+ * components/analytics.tsx) and only on public pages (lib/analytics-boundary.ts);
+ * otherwise track() does nothing. Registrations and
+ * follows happen on excluded pages or while signed in, so they are not events
+ * here: count them in the users and school_follows tables.
  */
 export type AnalyticsEvent =
   | "school_search"
   | "school_view"
   | "compare_add"
   | "compare_view"
-  | "school_follow"
-  | "sign_in_start"
-  | "sign_up_complete";
+  | "sign_in_start";
 
 type Params = Record<string, string | number | boolean | undefined>;
 
