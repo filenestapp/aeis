@@ -212,6 +212,7 @@ sgexam-papers sgexam-pdfs all
 ### 6.x 生产部署（2026-11-10 上线 https://bestschool.sg）
 
 - **服务器与发布步骤**：不在公开仓库中，见私有仓库的交接文档和发布清单。
+- **隐私政策与条款**：草稿在 `web/src/lib/legal-content.*.ts`，默认不发布。只有 `web/src/lib/legal-facts.ts` 全部填好，且 `api.env` 和 `web.env` 的 `LEGAL_POLICY_VERSION` 都等于 `web/src/lib/legal-policy.ts` 的版本时才上线，步骤见发布清单第 7 节。本地预览：`LEGAL_DRAFT_PREVIEW=1 npm run dev`，打开 `/zh-SG/privacy`。
 - **关注学校与报名提醒**：登录家长在学校页点“关注并提醒”，写入 `school_follows`，并在没有设置过的情况下打开 `plan_deadline` 邮件提醒。API 进程里每小时跑一次 `RunAdmissionReminderWorker`（间隔可用 `ADMISSION_REMINDER_INTERVAL` 调整），对关注了小学的家长，在 `p1_registration_windows` 里每个阶段开放前 7 天和前 1 天各排一封邮件，同一阶段同一提前量只发一次。没有未来的报名窗口时什么都不发；新一年的日期公布后要先跑 sgschooling P1 采集。
 - **访问统计**：`web.env` 里设置 `GA_MEASUREMENT_ID`（`G-` 开头）和 `CLARITY_PROJECT_ID` 后重启 web 即生效，不需要重新构建；两个都不设就不加载任何统计。访客点“同意”之前不会加载 GA 或 Clarity，页脚“访问统计设置”可以重新选择。漏斗事件：`school_search`、`school_view`、`compare_add`、`compare_view`、`school_follow`、`sign_in_start`、`sign_up_complete`。
 
