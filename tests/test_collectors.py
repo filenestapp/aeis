@@ -116,6 +116,17 @@ def test_moe_syllabus_chunk_analysis_expands_grade_ranges_and_keeps_general_cont
     ]
 
 
+_opened: list[Database] = []
+
+
+@pytest.fixture(autouse=True)
+def close_databases():
+    """Release locks even when a test fails, or the next test waits on them forever."""
+    yield
+    while _opened:
+        _opened.pop().conn.close()
+
+
 def database(source: str) -> tuple[Database, int]:
     dsn = os.getenv("TEST_DATABASE_URL")
     if not dsn:
@@ -125,6 +136,7 @@ def database(source: str) -> tuple[Database, int]:
     if not re.search(r"(^|[_-])test([_-]|$)", name):
         pytest.fail(f"refusing to truncate database {name!r}: its name must contain the word 'test'")
     db = Database(dsn)
+    _opened.append(db)
     db.init()
     db.conn.execute(
         """TRUNCATE cca_rankings, cca_outcomes, admission_cutoffs, p1_registration,
@@ -604,7 +616,8 @@ def test_p1_live_collector_persists_windows_snapshot_and_current_table():
         db, FakeFetcher(document_id, {home_url: home, dates_url: dates, year_url: year})
     )
     windows = db.conn.execute(
-        "SELECT phase, opens_at::text, closes_at::text, results_on FROM p1_registration_windows ORDER BY phase"
+        "SELECT phase, (opens_at AT TIME ZONE 'Asia/Singapore')::text, closes_at::text, results_on "
+        "FROM p1_registration_windows ORDER BY phase"
     ).fetchall()
     snapshot = db.conn.execute(
         "SELECT year, live_phase, total_days, source_state, next_phase FROM p1_registration_live_snapshots"
